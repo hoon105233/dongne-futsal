@@ -164,7 +164,10 @@ const ALL=[1,2,3,4,5,6,12,13,14,15,16,17],AB=['체력','슛','패스','태클','
 const slot=n=>n<10?n-1:(n-2)%10,POS=n=>['GK','CB','CM','LW','RW','ST'][slot(n)];
 function base(n){save.pl=save.pl||{};return save.pl[n]||(save.pl[n]=AB.map((_,k)=>40+Math.floor(Math.random()*15)+(KEY[slot(n)].includes(k)?10:0)));}
 const ab=(n,k)=>Math.min(99,base(n)[k]+(level(n)-1)),ovr=n=>Math.round(AB.reduce((a,_,k)=>a+ab(n,k),0)/8);
-const POSPEN=10,offPos=(n,i)=>slot(n)!==i;
+const POSPEN=10,offPos=(n,i)=>slot(n)!==roleOf(i);
+// 직접 옮긴 포메이션에서는 서 있는 위치가 그 자리의 포지션 (0 GK,1 CB,2 CM,3 LW,4 RW,5 ST)
+const ROLE=['GK','CB','CM','LW','RW','ST'],zone=(l,t)=>t<=30?(l<33?3:l>67?4:5):t<=62?(l<20?3:l>80?4:2):1;
+const roleOf=i=>!i||$('fm').value!=='custom'?i:zone(...fmPos(i));
 const stat=(p,k)=>p.t===0&&!two?ab(p.s.num,k)-(offPos(p.s.num,p.i)?POSPEN:0):52+save.div*4+((p.s.num*37+k*53+(save.games||0)*11)%15-7);
 function newSquad(){
   save.inj=save.inj||{};const own=nums(),st=(save.start||[1,2,3,4,5,6]).slice();
@@ -576,7 +579,7 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;});
 let pick1=null;
 const fmPos=i=>{if(!i)return [50,89];const [x,y]=FM[$('fm').value][i-1];return [y/5.6,76-(x-180)/250*66];};
 function mini(id,sta,where,style=''){const m=where.match(/"f(\d)"/),off=m&&offPos(id,+m[1]),o=ovr(id)-(off?POSPEN:0);
-  return `<div class="mc" ${where} style="${gcss(id)};${style}"><b>${o}</b>${face(id)}<strong>${PN[id]}</strong><small>${POS(id)} · ${grade(id)}급${off?' <em style="color:#f66">⚠-'+POSPEN+'</em>':''}${save.inj&&save.inj[id]?' 🚑':''}</small><u><i style="width:${Math.round(sta*100)}%"></i></u></div>`;}
+  return `<div class="mc" ${where} style="${gcss(id)};${style}"><b>${o}</b>${face(id)}<strong>${PN[id]}</strong><small>${POS(id)} · ${grade(id)}급${m?'<br>자리 '+ROLE[roleOf(+m[1])]:''}${off?' <em style="color:#f66">⚠-'+POSPEN+'</em>':''}${save.inj&&save.inj[id]?' 🚑':''}</small><u><i style="width:${Math.round(sta*100)}%"></i></u></div>`;}
 function board(el,live){init();
   const st=live?squad[0].map(q=>q.num):save.start,sub=live?bench.map(q=>q.num):save.own.filter(n=>n<20&&!st.includes(n)),sta=id=>live?(roster.find(q=>q.num===id)||{}).sta??1:(save.sta||{})[id]??1;
   el.innerHTML=`<p>🚑 부상 선수는 다음 2경기를 뛸 수 없어요.<br>카드를 끌어다 다른 카드 위에 놓으세요.<br>자기 포지션이 아닌 자리에 서면 능력치가 ${POSPEN} 깎여요 (⚠).${live?` 교체 ${subsLeft}회 남음`:''}</p><div class="pitch">${st.map((id,i)=>{const [x,y]=fmPos(i);return mini(id,sta(id),`data-s="f${i}"`,`position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%)`);}).join('')}</div><h2>교체 선수</h2><div class="row">${sub.map((id,i)=>mini(id,sta(id),`data-s="b${i}"`)).join('')||'후보 없음'}</div>`;
@@ -1096,7 +1099,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='1.12.0';
+const VERSION='1.12.1';
 $('ver').textContent='버전 '+VERSION;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
