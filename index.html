@@ -497,16 +497,19 @@ const MI=[['play','play',1,'경기 1번 하기',80],['win','win',1,'1승 하기'
 function extraHtml(){init();const m=save.mis;
   return `<h2>일일 미션</h2>`+MI.map(([k,f,n,t,r])=>`<div>${t} (${Math.min(m[f]||0,n)}/${n}) <button data-mis="${k}" ${(m[f]||0)<n||m.got[k]?'disabled':''}>${m.got[k]?'받음':r+'G 받기'}</button></div>`).join('')
   +`${boxHtml()}
-  <h2>룰렛 (100G)</h2><p>꽝 40% · 50G 30% · 상자 18% · 레벨업 9% · 스타 선수 3%</p><button data-spin ${save.gold<100?'disabled':''}>돌리기</button><div class="gold" aria-live="polite">${save.msg||''}</div>
+  <h2>룰렛 (100G)</h2><p>꽝 15% · 100G 31% · 200G 8% · 브론즈 상자 22% · 레벨업 2번 18% · 스타 선수 5% · 대박 1000G 1%</p><button data-spin ${save.gold<100?'disabled':''}>돌리기</button>
+  <h2>💎 황금 룰렛 (1000G)</h2><p>꽝 없음 · 1000G 25% · 골드 상자 30% · 레벨업 10번 25% · 스타 선수 2명 15% · 대박 5000G 5%</p><button data-gspin ${save.gold<1000?'disabled':''}>황금 룰렛 돌리기</button><div class="gold" aria-live="polite">${save.msg||''}</div>
   ${auctionHtml()}<h2>이적 시장</h2><p>선수 6명 중에서 골라 사요. 수용 인원이 꽉 차면 먼저 인원을 늘리거나 선수를 팔아야 해요.</p><div class="row">`+market().map((o,i)=>{const out=full(o.sl)?weakest(o.sl):0,ok=save.gold>=o.cost&&(!full(o.sl)||out);return `<div class="tie"><b>${o.nm}</b> · ${['GK','CB','CM','LW','RW','ST'][o.sl]} · 능력 약 ${o.v+6}<br>${out?`<small>나가는 선수: ${PN[out]} (${ovr(out)})</small><br>`:''}<button data-buyp="${i}" ${ok?'':'disabled'}>${full(o.sl)&&!out?'자리 없음':o.cost+'G 영입'}</button></div>`;}).join('')
   +`</div><h2>선수 팔기</h2>`+save.own.filter(n=>n>6&&!save.start.includes(n)).map(n=>`<button data-sell="${n}">${PN[n]} ${POS(n)} ${sellPrice(n)}G</button>`).join('');}
+function levels(k){const got=[];for(let i=0;i<k;i++)got.push(levelUp().replace(' 레벨업',''));return `레벨업 ${k}번: ${got.join(', ')}`;}
 function levelUp(){const l=nums().filter(n=>level(n)<MAX);if(!l.length){save.gold+=300;return '300G';}const n=rnd(l);save.lv[n]=level(n)+1;return PN[n]+' 레벨업';}
-function star(){init();if(full()){save.gold+=1000;return '자리가 없어 스타 대신 1000G';}const c=freshPick(3,true);addPlayer(c.sl,74,c.nm);return `⭐ 스타 영입! ${c.nm}`;}
+function star(){init();if(full()){save.gold+=300;return '자리가 없어 스타 대신 300G';}const c=freshPick(3,true);const id=addPlayer(c.sl,74,c.nm);(save.cheap||(save.cheap={}))[id]=100;return `⭐ 스타 영입! ${c.nm}`;}
 function act(b){const d=b.dataset;
   if(d.mis){save.mis.got[d.mis]=1;save.gold+=MI.find(x=>x[0]===d.mis)[4];}
   else if(d.box){openBox(+d.box);return true;}
   else if('cap' in d){const c=capCost();if(save.cap<CAPMAX&&save.gold>=c){save.gold-=c;save.cap+=6;}}
-  else if('spin' in d){if(save.gold<100)return true;save.gold-=100;const r=Math.random();save.msg=r<.4?'꽝':r<.7?(save.gold+=50,'50G'):r<.88?(save.boxes++,'상자 1개'):r<.97?levelUp():star();}
+  else if('spin' in d){if(save.gold<100)return true;save.gold-=100;const r=Math.random();save.msg=r<.15?'꽝':r<.46?(save.gold+=100,'100G'):r<.54?(save.gold+=200,'200G'):r<.76?(save.boxes++,'브론즈 상자 1개'):r<.94?levels(2):r<.99?star():(save.gold+=1000,'🎉 대박 1000G');}
+  else if('gspin' in d){if(save.gold<1000)return true;save.gold-=1000;const r=Math.random();save.msg=r<.25?(save.gold+=1000,'1000G'):r<.55?(save.box3=(save.box3||0)+1,'골드 상자 1개'):r<.8?levels(10):r<.95?star()+' · '+star():(save.gold+=5000,'🎉 대박 5000G');sound(880,.5);}
   else if(d.buyp){const o=market()[d.buyp];if(o&&save.gold>=o.cost&&recruit(o.sl,o.v,o.nm)){save.gold-=o.cost;save.mk.splice(d.buyp,1);}}
   else if('bid' in d){bidAuction();}
   else if('pass' in d){passAuction();}
@@ -1075,7 +1078,7 @@ $('boxpick').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!
   if(b.dataset.c){const i=+b.dataset.c;if(pickSel.has(i))pickSel.delete(i);else if(pickSel.size<n)pickSel.add(i);else if(n===1)pickSel=new Set([i]);pickView();return;}
   if(b.id==='pickOk'){const got=[];for(const i of pickSel){const c=save.pick.list[i],mine=save.own.find(x=>PN[x]===c.nm);
       if(mine){if(level(mine)<MAX){save.lv[mine]=level(mine)+1;got.push(`${c.nm} 레벨업`);}else{save.gold+=300;got.push(`${c.nm} 최고 등급이라 300G`);}}
-      else if(save.own.length<save.cap){const id=addPlayer(c.sl,c.dup?50:c.v,c.nm);if(save.pick.bought)(save.cheap||(save.cheap={}))[id]=CHEAP[save.pick.lv];got.push(`${c.nm} 영입`);}else{save.gold+=300;got.push(`${c.nm} 자리가 없어 300G`);}}
+      else if(save.own.length<save.cap){const id=addPlayer(c.sl,c.dup?50:c.v,c.nm);(save.cheap||(save.cheap={}))[id]=CHEAP[save.pick.lv];got.push(`${c.nm} 영입`);}else{save.gold+=300;got.push(`${c.nm} 자리가 없어 300G`);}}
     save.msg=got.join(' · ');delete save.pick;store();sound(880,.3);}
   show('club');club();};
 // 상자 등급: 이긴 점수 차와 우승에 따라
@@ -1098,7 +1101,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='1.13.0';
+const VERSION='1.14.0';
 $('ver').textContent='버전 '+VERSION;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
