@@ -301,6 +301,7 @@ function update(dt){
       if(ball.thr===p){ball.thr=null;say('✖ 2터치 반칙: 던진 선수가 다시 잡았어요',p.x,p.y);setPiece(1-p.t,p.x,p.y,'프리킥');return;}
       ball.thr=null;
       if(p.k&&!ball.o&&ball.last!==p.t&&Math.hypot(ball.vx,ball.vy)>330){
+        const speed=Math.hypot(ball.vx,ball.vy);if(Math.random()<catchRate(speed)){ball.spin=0;ball.o=p;ball.last=p.t;ball.free=.25;p.down=.35;sound(320,.15,'triangle');break;}
         const side=Math.sign(ball.y-p.y)||(Math.random()<.5?-1:1);
         ball.vx=(p.t?-1:1)*(60+Math.random()*180);ball.vy=side*(280+Math.random()*120);ball.spin=0;ball.last=p.t;ball.free=.18;p.cd=.9;p.down=.45;sound(220,.2,'square');break;
       }
@@ -1035,6 +1036,8 @@ addEventListener('keydown',e=>{if(e.code==='KeyQ'&&!e.repeat)flip();});
 const updFk=update;update=function(dt){updFk(dt);if(!menu&&dead&&dead.fk&&dead.hold)holdBox();};
 const drawFk=draw;draw=function(){drawFk();const a=!menu&&!replay&&fp&&!fp.fly&&!fp.pen,b=!menu&&!replay&&!cele&&dead&&dead.fk,label=a?'크로스·패스 시점 (Q)':'직접 슈팅 시점 (Q)';
   fkBtn.style.display=a||b?'block':'none';if((a||b)&&fkBtn.textContent!==label)fkBtn.textContent=label;};
+// 골키퍼가 공을 잡을 확률: 느린 슛일수록 잘 잡아요
+const catchRate=v=>v<500?.75:v<700?.5:.25;
 // 터치 조작
 if(matchMedia('(pointer:coarse)').matches){
   const box=document.createElement('div');box.id='touch';
@@ -1052,7 +1055,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='1.9.1';
+const VERSION='1.9.2';
 $('ver').textContent='버전 '+VERSION;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
