@@ -82,7 +82,7 @@ button:not(.act),select{font:18px 'Black Han Sans',sans-serif;padding:10px 18px;
 const ACTIONS=[['up','위',['ArrowUp']],['down','아래',['ArrowDown']],['left','왼쪽',['ArrowLeft']],['right','오른쪽',['ArrowRight']],['shoot','슛 / 태클',['Space']],['pass','패스 / 선수 전환',['KeyX']],['through','스루패스',['KeyX','KeyZ']],['lob','로빙패스 / 크로스',['KeyX','KeyV']],['finesse','감아차기 (슛 중) / 각도',['KeyZ']],['power','파워 슛 (슛 중)',['KeyV']],['sprint','질주',['ShiftLeft']],['press','압박 (꾹)',['KeyC']],['view','프리킥 시점 전환',['KeyQ']]];
 const PRESET={basic:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',shoot:'Space',pass:'KeyX',through:'',lob:'',finesse:'KeyZ',power:'KeyV',sprint:'ShiftLeft',press:'KeyC',view:'KeyQ'},
   fifa:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',shoot:'KeyD',pass:'KeyS',through:'KeyW',lob:'KeyA',finesse:'KeyZ',power:'KeyV',sprint:'KeyE',press:'KeyC',view:'KeyQ'}};
-let BIND={mode:'basic',custom:{...PRESET.basic}},capturing=null;
+let BIND={mode:'fifa',custom:{...PRESET.fifa}},capturing=null;
 try{const d=JSON.parse(localStorage.getItem('dongne-keys'));if(d&&d.custom)BIND=d;}catch(e){}
 const bindMap=()=>BIND.mode==='custom'?BIND.custom:PRESET[BIND.mode]||PRESET.basic;
 for(const type of ['keydown','keyup'])addEventListener(type,e=>{
@@ -1157,7 +1157,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
