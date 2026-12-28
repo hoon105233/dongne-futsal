@@ -118,7 +118,9 @@ const upCost=n=>Math.round(level(n)*80*(1-.12*save.train));
 const face=n=>`<svg viewBox="0 0 40 36" width="56" height="50" aria-hidden="true"><path d="M5 36q2-12 15-12t15 12" fill="#d33"/><circle cx="20" cy="15" r="10" fill="${['#f1c7a0','#e0ac7e','#c68a5c'][n%3]}"/><path d="M9 15q0-13 11-13t11 13q-5-8-11-7t-11 7" fill="${['#2b1d14','#111','#8a5a2b','#d9b45a'][n%4]}"/><circle cx="16" cy="16" r="1.3"/><circle cx="24" cy="16" r="1.3"/></svg>`;
 const healCost=v=>Math.max(5,Math.ceil((1-v)*40));
 const heal1=n=>{const v=(save.sta||{})[n]??1;return v<.99?`<button data-heal1="${n}" ${save.gold<healCost(v)?'disabled':''}>체력 회복 ${healCost(v)}G</button>`:'';};
-const card=(n,extra)=>`<div class="card"><div class="head"><i>${ovr(n)}</i>${face(n)}<small>${grade(n)}급</small></div><strong>${PN[n]}</strong> ${POS(n)}<div class="stats">${AB.map((a,k)=>`<span><em style="color:${ab(n,k)>=80?'#6f6':ab(n,k)>=60?'#fd4':'#f96'}">${ab(n,k)}</em>${a}</span>`).join('')}</div>${save.inj&&save.inj[n]?'🚑 부상 '+save.inj[n]+'경기<br>':''}체력 ${Math.round(((save.sta||{})[n]??1)*100)}%<br>${extra}</div>`;
+const GC={F:['#7a4a1f','#fff'],E:['#c9ced6','#111'],D:['#e8bd3c','#111'],C:['#2f7fe0','#fff'],B:['#f08a24','#111'],A:['linear-gradient(135deg,#e9fdff,#8fe3f5 45%,#d6f6ff 60%,#6fcbe8)','#072a36'],S:['linear-gradient(135deg,#e5232b,#7b2fd0)','#fff']};
+const gcss=n=>`background:${GC[grade(n)][0]};color:${GC[grade(n)][1]}`;
+const card=(n,extra)=>`<div class="card" style="${gcss(n)}"><div class="head"><i>${ovr(n)}</i>${face(n)}<small>${grade(n)}급</small></div><strong>${PN[n]}</strong> ${POS(n)}<div class="stats">${AB.map((a,k)=>`<span><em style="color:${ab(n,k)>=80?'#6f6':ab(n,k)>=60?'#fd4':'#f96'}">${ab(n,k)}</em>${a}</span>`).join('')}</div>${save.inj&&save.inj[n]?'🚑 부상 '+save.inj[n]+'경기<br>':''}체력 ${Math.round(((save.sta||{})[n]??1)*100)}%<br>${extra}</div>`;
 function club(){
   const open=nums().filter(n=>level(n)<MAX);
   $('chests').innerHTML=CHEST.map((h,i)=>`<button class="chest" style="background:${h[3]}" data-chest="${i}" ${save.gold<h[1]||!open.length?'disabled':''}>${h[0]}<br>${h[1]}G<br><small>무작위 선수 등급 상승 ${h[2]}번</small></button>`).join('');
@@ -570,8 +572,8 @@ addEventListener('blur',()=>{for(const k in K)K[k]=false;});
 // ---- 포메이션 방·드래그 교체 ----
 let pick1=null;
 const fmPos=i=>{if(!i)return [50,89];const [x,y]=FM[$('fm').value][i-1];return [y/5.6,76-(x-180)/250*66];};
-function mini(id,sta,where,style=''){const o=ovr(id),col=o<55?'#c9804a':o<72?'#5aa9e6':'#e8bd3c';
-  return `<div class="mc" ${where} style="background:${col};${style}"><b>${o}</b>${face(id)}<strong>${PN[id]}</strong><small>${POS(id)} · ${grade(id)}급${save.inj&&save.inj[id]?' 🚑':''}</small><u><i style="width:${Math.round(sta*100)}%"></i></u></div>`;}
+function mini(id,sta,where,style=''){const o=ovr(id);
+  return `<div class="mc" ${where} style="${gcss(id)};${style}"><b>${o}</b>${face(id)}<strong>${PN[id]}</strong><small>${POS(id)} · ${grade(id)}급${save.inj&&save.inj[id]?' 🚑':''}</small><u><i style="width:${Math.round(sta*100)}%"></i></u></div>`;}
 function board(el,live){init();
   const st=live?squad[0].map(q=>q.num):save.start,sub=live?bench.map(q=>q.num):save.own.filter(n=>n<20&&!st.includes(n)),sta=id=>live?(roster.find(q=>q.num===id)||{}).sta??1:(save.sta||{})[id]??1;
   el.innerHTML=`<p>🚑 부상 선수는 다음 2경기를 뛸 수 없어요.<br>카드를 끌어다 다른 카드 위에 놓으세요.${live?` 교체 ${subsLeft}회 남음`:''}</p><div class="pitch">${st.map((id,i)=>{const [x,y]=fmPos(i);return mini(id,sta(id),`data-s="f${i}"`,`position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%)`);}).join('')}</div><h2>교체 선수</h2><div class="row">${sub.map((id,i)=>mini(id,sta(id),`data-s="b${i}"`)).join('')||'후보 없음'}</div>`;
@@ -1050,7 +1052,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='1.9.0';
+const VERSION='1.9.1';
 $('ver').textContent='버전 '+VERSION;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
