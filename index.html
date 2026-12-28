@@ -41,19 +41,26 @@ button:not(.act),select{font:18px 'Black Han Sans',sans-serif;padding:10px 18px;
 .mini{width:50px;height:50px;font-size:11px!important;background:#333a}#bz{right:154px;bottom:88px}#bv{right:84px;bottom:164px}
 @media(pointer:coarse){#loft{bottom:196px!important}}
 .pitch{height:min(96vh,640px)}.pitch .mc{width:60px;font-size:11px}.pitch .mc svg{width:28px;height:24px;margin-top:-8px}.pitch .mc b{font-size:13px}.pitch .mc strong,.pitch .mc small{font-size:9px}
+#home:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:10px}
+#home>*{flex:none}.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}.hero h1{font-size:34px;margin:0}.hero p{margin:2px;font-size:14px;opacity:.85}.hero .gold{margin:0;font-size:22px;background:#0006;border-radius:10px;padding:8px 14px}#logo svg{width:52px;height:60px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(780px,100%)}@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.panel{background:#ffffff0d;border:1px solid #ffffff26;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:8px}.panel[hidden]{display:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.opts label{display:flex;flex-direction:column;font-size:12px;text-align:left;opacity:.9}
+#home button,#home select{margin:0;font-size:16px;padding:9px 8px;border-color:#ffffff55}#home button:hover{filter:brightness(1.25)}#home #play{font-size:28px;padding:14px;border-color:#ffd84a}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetBtn{opacity:.6}#help{width:min(780px,100%);box-sizing:border-box;font-size:14px}#help p{margin:0;line-height:1.6}#ver{opacity:.6;font-size:12px}
 </style></head><body><div id="game">
 <canvas id="c" aria-label="축구 경기장"></canvas>
 <div id="top"><span style="color:#ff8a80" id="myName"></span><span id="score">0 : 0</span><span style="color:#8cc8ff" id="foeName"></span><span id="time"></span><button id="subTop">교체</button><button id="pauseBtn" aria-label="일시정지">Ⅱ</button></div>
 <div id="toast" role="status" hidden></div><button id="loft" hidden style="position:absolute;right:10px;bottom:20px">각도: 중간</button>
 <div class="screen" id="found" hidden><h1>나의 클럽 창단</h1><p>선수는 모두 F등급, 후보 선수도 없는 팀에서 시작해요.<br>승점을 모아 챔피언 리그까지 올라가 보세요.</p><input id="nm" maxlength="8" placeholder="클럽 이름" style="font-size:20px;padding:10px;border-radius:10px;user-select:text"><div><label>난이도 <select id="lv"><option value="0">아주 쉬움 (승리 100G)</option><option value="1" selected>쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label></div><p>난이도는 지금 한 번만 정해요.</p><button id="make">창단하기</button></div>
-<div class="screen" id="home"><h1 id="clubName"></h1><div id="logo"></div><p id="season"></p><p id="next"></p><div class="gold" id="gold"></div>
-
-<div><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label></div>
-<div><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label> <label>전반 전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label></div>
-<div><label>대회 <select id="mode"></select></label></div><div id="natBox" hidden>해외 리그 선택 <select id="nat"><option value="">고르기</option><option value="london">런던</option><option value="paris">파리</option><option value="italy">이탈리아</option><option value="dutch">네덜란드</option><option value="spain">스페인</option></select></div>
-<div><button id="play">경기 시작</button></div><button id="roomBtn">포메이션 방</button><button id="resetBtn">데이터 초기화</button><button id="clubBtn">내 팀·상자</button><button id="mkBtn">이적 시장</button><button id="tblBtn">순위·일정·기록</button>
-<div id="ver" style="opacity:.6;font-size:12px"></div>
-<div id="bracket"></div><p>방향키 이동 · Shift 질주 · 스페이스 슛/태클 · X 패스/선수 전환 · C 꾹 누르면 압박<br>스페이스를 누른 채 Z 감아차기, V 파워 슛<br>X를 누른 채 Z 스루패스, V 로빙패스<br>세트피스: 방향키 조준, Z 각도<br>개인기: 뒤쪽 방향키 빠르게 두 번 (회전 → 사포 → 알까기)</p></div>
+<div class="screen" id="home">
+<header class="hero"><div id="logo"></div><div><h1 id="clubName"></h1><p id="season"></p><p id="next"></p></div><div class="gold" id="gold"></div></header>
+<div class="cols">
+<section class="panel"><div id="kitSlot"></div><div class="opts"><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label><label>대회 <select id="mode"></select></label><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label><label>전반 전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label></div><div id="natBox" hidden>해외 리그 선택 <select id="nat"><option value="">고르기</option><option value="london">런던</option><option value="paris">파리</option><option value="italy">이탈리아</option><option value="dutch">네덜란드</option><option value="spain">스페인</option></select></div></section>
+<section class="panel"><button id="play">경기 시작</button><div class="menu"><button id="roomBtn">포메이션 방</button><button id="clubBtn">내 팀·상자</button><button id="mkBtn">이적 시장</button><button id="tblBtn">순위·일정·기록</button><button id="saveBtn">💾 저장하기</button><button id="loadBtn">📂 불러오기</button><button id="helpBtn">조작법</button><button id="resetBtn">데이터 초기화</button></div><input type="file" id="loadFile" accept=".json,application/json" hidden></section>
+</div>
+<div id="help" class="panel" hidden><p>방향키 이동 · Shift 질주 · 스페이스 슛/태클 · X 패스/선수 전환 · C 꾹 누르면 압박<br>스페이스를 누른 채 Z 감아차기, V 파워 슛<br>X를 누른 채 Z 스루패스, V 로빙패스<br>세트피스: 방향키 조준, Z 각도<br>개인기: 뒤쪽 방향키 빠르게 두 번 (회전 → 사포 → 알까기)</p></div>
+<div id="bracket"></div><div id="ver"></div></div>
 <div class="screen" id="pauseBox" hidden><h2>일시정지</h2><label>포메이션 <select id="fm2"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
 <div><label>전술 <select id="tac2"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label> <label>감독 <select id="coach2"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label></div><div id="mboard"></div><div id="subs" hidden><h2>선수 교체</h2>빼는 선수 <select id="out"></select><br>넣는 선수 <select id="in"></select><br><button id="doSub"></button></div>
 <button id="resume">계속하기</button><button id="quit">경기 포기</button></div>
@@ -874,7 +881,7 @@ const startBase=start;start=function(m){replay=null;fkRec=null;fp=null;rec=[];st
 // 유니폼 고르기
 const kitBox=document.createElement('div');
 kitBox.innerHTML=`<label>유니폼 색 <select id="kc">${KITC.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('')}</select></label> <label>무늬 <select id="ks">${KITS.map((k,i)=>`<option value="${i}">${k}</option>`).join('')}</select></label><br><canvas id="kp" width="240" height="190" style="width:120px;height:95px;display:inline-block" aria-label="유니폼 미리보기"></canvas>`;
-$('gold').after(kitBox);
+$('kitSlot').appendChild(kitBox);
 function preview(){const k=myKit();g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,190);g.setTransform(3,0,0,3,70,180);human({kit:k,fx:0,fy:1,amp:0,num:10});g.setTransform(3,0,0,3,175,180);human({kit:k,fx:0,fy:-1,amp:0,num:10,style:1});g.restore();const q=$('kp').getContext('2d');q.clearRect(0,0,240,190);q.drawImage(c,0,0,240,190,0,0,240,190);g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,190);g.restore();}
 $('kc').value=(save.kit||{}).c||0;$('ks').value=(save.kit||{}).s||0;preview();
 $('kc').onchange=$('ks').onchange=()=>{save.kit={c:+$('kc').value,s:+$('ks').value};store();preview();};
@@ -1117,8 +1124,20 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 $('ver').textContent='버전 '+VERSION;
+$('helpBtn').onclick=()=>{$('help').hidden=!$('help').hidden;if(!$('help').hidden)$('help').scrollIntoView();};
+// 저장 파일 내보내기·불러오기
+$('saveBtn').onclick=()=>{store();const d=new Date(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'dongne-football',version:VERSION,save})],{type:'application/json'}));
+  a.download=`동네축구_${save.name||'저장'}_${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
+// 파일의 글자는 화면에 그대로 들어가므로 태그·따옴표를 지운다
+const clean=v=>typeof v==='string'?v.replace(/[<>&"'`]/g,'').slice(0,4000):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>k!=='__proto__').map(([k,x])=>[clean(k),clean(x)])):v;
+function readSave(text){try{const d=JSON.parse(text),x=d&&d.game==='dongne-football'&&d.save;return x&&typeof x.lv==='object'&&Array.isArray(x.start)&&typeof x.name==='string'&&Number.isFinite(x.gold)?clean(x):null;}catch(e){return null;}}
+$('loadBtn').onclick=()=>$('loadFile').click();
+$('loadFile').onchange=async()=>{const f=$('loadFile').files[0];$('loadFile').value='';if(!f)return;const x=f.size<2e6&&readSave(await f.text());
+  if(!x){alert('이 게임의 저장 파일이 아니에요.');return;}
+  if(!confirm(`"${x.name}" 구단을 불러올까요? 지금 진행한 내용은 지워져요.`))return;
+  try{localStorage.setItem('fc-career-new',JSON.stringify(x));}catch(e){alert('이 브라우저에서는 저장할 수 없어요.');return;}location.reload();};
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
 </script></body></html>
