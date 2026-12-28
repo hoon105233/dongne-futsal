@@ -471,13 +471,29 @@ function bracket(){const c=save[mode];if(!c)return '';if(c.group)return '<h2>챔
 const price=n=>Math.round((ovr(n)-35)**2*1.5)+80;
 function sign(sl,boost){const id=[12+sl,22+sl].find(i=>!save.own.includes(i));if(!id)return false;save.own.push(id);save.bench=save.own.length-6;save.pl[id]=AB.map((_,k)=>Math.min(95,boost+Math.floor(Math.random()*12)+(KEY[sl].includes(k)?6:0)));delete save.lv[id];if(save.rec)delete save.rec[id];PN[id]=save.nm[id]=rnd(['가람','태오','이안','로이','시온','라온','주원','해준','도현']);return true;}
 const weakest=sl=>[12+sl,22+sl].filter(n=>save.own.includes(n)&&!save.start.includes(n)).sort((a,b)=>ovr(a)-ovr(b))[0];
-function market(){if(!save.mk)save.mk=Array.from({length:4},()=>{const sl=Math.random()*6|0,v=45+save.div*3+(Math.random()*12|0);return {sl,v,cost:Math.round((v-35)**2*1.5)+100};});return save.mk;}
+const MKNAMES=['가람','태오','이안','로이','시온','라온','주원','해준','도현','지후','예준','수호','유찬','강민','하람','다온','윤슬','한결'];
+const priceOf=v=>Math.round((v-35)**2*1.5)+100;
+function market(){if(!save.mk||(save.mk.length&&!save.mk[0].nm)||!save.auc){const names=MKNAMES.map(n=>[Math.random(),n]).sort().map(x=>x[1]);
+  save.mk=Array.from({length:6},(_,i)=>{const sl=Math.random()*6|0,v=45+save.div*3+(Math.random()*12|0);return {sl,v,nm:names[i],cost:priceOf(v)};});
+  const v=Math.min(86,66+save.div*3+(Math.random()*8|0)),base=priceOf(v)*.7|0;
+  save.auc={sl:Math.random()*6|0,v,nm:names[6],bid:base,step:Math.max(50,Math.round(base*.1/10)*10),leader:'',done:'',rivals:[['골목 FC',.9+Math.random()*.5],['번개 유나이티드',1+Math.random()*.7],['새벽 시티',.8+Math.random()*.6]].map(([n,m])=>[n,Math.round(base*m)])};}
+  return save.mk;}
+const full=sl=>save.own.includes(12+sl)&&save.own.includes(22+sl);
+function recruit(sl,v,nm){if(full(sl)){const w=weakest(sl);if(!w)return false;save.gold+=price(w)/2|0;save.own=save.own.filter(x=>x!==w);for(const k of ['lv','pl','sta','inj','nm','rec'])if(save[k])delete save[k][w];}
+  const id=[12+sl,22+sl].find(i=>!save.own.includes(i));if(!sign(sl,v))return false;delete save.sta[id];PN[id]=save.nm[id]=nm;return true;}
+function bidAuction(){market();const a=save.auc,next=a.leader?a.bid+a.step:a.bid;if(a.done||save.gold<next||(full(a.sl)&&!weakest(a.sl)))return;
+  a.bid=next;const r=a.rivals.filter(x=>x[1]>=a.bid+a.step).sort(()=>Math.random()-.5)[0];
+  if(r){a.bid+=a.step;a.leader=r[0];a.say=`${r[0]}이(가) ${a.bid}G를 불렀어요!`;}
+  else{a.leader='me';if(recruit(a.sl,a.v,a.nm)){save.gold-=a.bid;a.done='me';a.say=`낙찰! ${a.nm} 선수를 ${a.bid}G에 데려왔어요.`;}}}
+function passAuction(){market();const a=save.auc;if(a.done)return;const r=a.rivals.slice().sort((x,y)=>y[1]-x[1])[0];a.done=r[0];a.say=`${a.leader&&a.leader!=='me'?a.leader:r[0]}이(가) ${a.nm} 선수를 데려갔어요.`;}
+function auctionHtml(){market();const a=save.auc,next=a.leader?a.bid+a.step:a.bid,pos=['GK','CB','CM','LW','RW','ST'][a.sl],blocked=full(a.sl)&&!weakest(a.sl);
+  return `<h2>🔨 스타 선수 경매</h2><p>컴퓨터 구단 3곳과 겨뤄요. 한 경기를 뛰면 새 선수가 나와요.</p><div class="tie">⭐ <b>${a.nm}</b> · ${pos} · 능력 약 ${a.v+6}<br>${a.done?'':a.leader?`현재 ${a.bid}G (${a.leader})<br>`:`시작가 ${a.bid}G<br>`}${a.say?`<div class="gold">${a.say}</div>`:''}${a.done?'':`<button data-bid ${save.gold<next||blocked?'disabled':''}>${blocked?'자리 없음':next+'G 입찰'}</button><button data-pass>포기</button>`}</div>`;}
 const MI=[['play','play',1,'경기 1번 하기',80],['win','win',1,'1승 하기',150],['goal','goal',3,'3골 넣기',150],['play3','play',3,'경기 3번 하기',150],['win3','win',3,'3승 하기',300],['goal7','goal',7,'7골 넣기',300],['cs','cs',1,'무실점 경기 하기',150],['big','big',1,'2골 차 이상으로 이기기',200]];
 function extraHtml(){init();const m=save.mis;
   return `<h2>일일 미션</h2>`+MI.map(([k,f,n,t,r])=>`<div>${t} (${Math.min(m[f]||0,n)}/${n}) <button data-mis="${k}" ${(m[f]||0)<n||m.got[k]?'disabled':''}>${m.got[k]?'받음':r+'G 받기'}</button></div>`).join('')
   +`<h2>성적 보상 상자 ${save.boxes}개</h2><button data-box ${save.boxes?'':'disabled'}>상자 열기</button><p>2골 차 이상 승리나 3골 이상이면 받아요.<br>등급 상승 70% · 300G 20% · 스타 선수 10%</p>
   <h2>룰렛 (100G)</h2><p>꽝 40% · 50G 30% · 상자 18% · 등급 상승 9% · 스타 선수 3%</p><button data-spin ${save.gold<100?'disabled':''}>돌리기</button><div class="gold" aria-live="polite">${save.msg||''}</div>
-  <h2>이적 시장</h2><p>자리가 없으면 그 자리의 가장 약한 후보를 자동으로 팔고(반값) 데려와요.</p><div class="row">`+market().map((o,i)=>{const full=save.own.includes(12+o.sl)&&save.own.includes(22+o.sl),out=full?weakest(o.sl):0,ok=save.gold>=o.cost&&(!full||out);return `<div class="tie">${['GK','CB','CM','LW','RW','ST'][o.sl]} · 능력 약 ${o.v+6}<br>${out?`<small>나가는 선수: ${PN[out]} (${ovr(out)})</small><br>`:''}<button data-buyp="${i}" ${ok?'':'disabled'}>${full&&!out?'자리 없음':o.cost+'G 영입'}</button></div>`;}).join('')
+  ${auctionHtml()}<h2>이적 시장</h2><p>선수 6명 중에서 골라 사요. 자리가 없으면 그 자리의 가장 약한 후보를 자동으로 팔고(반값) 데려와요.</p><div class="row">`+market().map((o,i)=>{const out=full(o.sl)?weakest(o.sl):0,ok=save.gold>=o.cost&&(!full(o.sl)||out);return `<div class="tie"><b>${o.nm}</b> · ${['GK','CB','CM','LW','RW','ST'][o.sl]} · 능력 약 ${o.v+6}<br>${out?`<small>나가는 선수: ${PN[out]} (${ovr(out)})</small><br>`:''}<button data-buyp="${i}" ${ok?'':'disabled'}>${full(o.sl)&&!out?'자리 없음':o.cost+'G 영입'}</button></div>`;}).join('')
   +`</div><h2>선수 팔기</h2>`+save.own.filter(n=>n>6&&!save.start.includes(n)).map(n=>`<button data-sell="${n}">${PN[n]} ${POS(n)} ${price(n)/2|0}G</button>`).join('');}
 function levelUp(){const l=nums().filter(n=>level(n)<MAX);if(!l.length){save.gold+=300;return '300G';}const n=rnd(l);save.lv[n]=level(n)+1;return PN[n]+' 등급 상승';}
 function star(){const free=[0,1,2,3,4,5].filter(i=>!save.own.includes(12+i)||!save.own.includes(22+i));if(!free.length){save.gold+=1000;return '스타 대신 1000G';}const sl=rnd(free);sign(sl,74);return '⭐ 스타 영입!';}
@@ -485,7 +501,9 @@ function act(b){const d=b.dataset;
   if(d.mis){save.mis.got[d.mis]=1;save.gold+=MI.find(x=>x[0]===d.mis)[4];}
   else if('box' in d){if(!save.boxes)return true;save.boxes--;const r=Math.random();save.msg=r<.7?levelUp():r<.9?(save.gold+=300,'300G'):star();}
   else if('spin' in d){if(save.gold<100)return true;save.gold-=100;const r=Math.random();save.msg=r<.4?'꽝':r<.7?(save.gold+=50,'50G'):r<.88?(save.boxes++,'상자 1개'):r<.97?levelUp():star();}
-  else if(d.buyp){const o=market()[d.buyp];if(save.gold>=o.cost){if(save.own.includes(12+o.sl)&&save.own.includes(22+o.sl)){const w=weakest(o.sl);if(!w)return true;save.gold+=price(w)/2|0;save.own=save.own.filter(x=>x!==w);delete save.lv[w];delete save.pl[w];delete save.sta[w];delete save.inj[w];delete save.nm[w];}}if(save.gold>=o.cost&&sign(o.sl,o.v)){delete save.sta[[12+o.sl,22+o.sl].find(x=>save.own.includes(x))];save.gold-=o.cost;save.mk.splice(d.buyp,1);}}
+  else if(d.buyp){const o=market()[d.buyp];if(o&&save.gold>=o.cost&&recruit(o.sl,o.v,o.nm)){save.gold-=o.cost;save.mk.splice(d.buyp,1);}}
+  else if('bid' in d){bidAuction();}
+  else if('pass' in d){passAuction();}
   else if(d.sell){const n=+d.sell;save.gold+=price(n)/2|0;save.own=save.own.filter(x=>x!==n);save.bench=save.own.length-6;delete save.lv[n];delete save.pl[n];}
   else if(d.heal1){const n=+d.heal1,v=(save.sta||{})[n]??1;if(v<.99&&save.gold>=healCost(v)){save.gold-=healCost(v);save.sta[n]=1;}}
   else return false;sound(700,.3);club();return true;}
@@ -499,7 +517,7 @@ const oHome=home;home=()=>{init();oHome();$('logo').innerHTML=logo();
 CUPS.lcup=CUPS.league;delete CUPS.league;
 function pick(){mode=$('mode').value;if(mode!=='league'&&!save[mode])newCup(mode);home();}
 const oReward=reward;reward=()=>{init();const d=score[0]-score[1],opp=foe();oReward();
-  const m=save.mis;m.play++;if(d>0)m.win++;m.goal+=score[0];if((d>=2||score[0]>=3)&&d>0)save.boxes++;save.mk=null;const note=progress(d);store();home();$('endText').textContent+=note;};
+  const m=save.mis;m.play++;if(d>0)m.win++;m.goal+=score[0];if((d>=2||score[0]>=3)&&d>0)save.boxes++;save.mk=null;save.auc=null;const note=progress(d);store();home();$('endText').textContent+=note;};
 function crowd(n,y0,h,vw,t){for(let i=0;i<n;i++)oval((i*71)%vw,y0+(i*37)%h+Math.sin(t*6+i)*2,3,3,['#e5383b','#2374e1','#ffd84a','#eee'][i%4]);}
 function man(x,y,col,label){oval(x,y,12,4,'#0005');if(col==='#e5383b'||col==='#2374e1'){g.save();g.translate(x,y);human({kit:col==='#e5383b'?myKit():foeKit(),fx:col==='#e5383b'?1:-1,fy:0,amp:0,skin:label.length%4,hair:label.length%5});g.restore();g.fillStyle='#fff';g.textAlign='center';g.font='bold 11px sans-serif';g.fillText(label,x,y+15);return;}line([x-4,y-14],[x-5,y],5,'#f1c7a0');line([x+4,y-14],[x+5,y],5,'#f1c7a0');line([x,y-30],[x,y-14],17,col);oval(x,y-40,8,8,'#f1c7a0');g.fillStyle='#fff';g.textAlign='center';g.font='bold 11px sans-serif';g.fillText(label,x,y+15);}
 function scenes(){const sc0=intro||swap;if(!sc0)return;const vw=c.clientWidth||W,vh=c.clientHeight||H,t=sc0.t;g.setTransform(dpr,0,0,dpr,0,0);
@@ -892,10 +910,11 @@ $('tblBtn').onclick=()=>{tableView();show('table');};
 const homeRec=home;home=()=>{homeRec();const l=save.lg;if(l)$('season').textContent+=` · 현재 ${1+l.t.filter(x=>x.p>l.t[0].p).length}위`;};
 const roomBox=document.createElement('div');$('room').appendChild(roomBox);
 function roomStats(){const tired=nums().some(n=>((save.sta||{})[n]??1)<.99);
-  roomBox.innerHTML=`<h2>선수 능력치와 체력</h2><div class="gold">보유 골드 ${save.gold}G</div><button data-heal ${!tired||save.gold<50?'disabled':''}>체력 전부 회복 · 50G</button><div class="row">${nums().map(n=>card(n,(n>20?`<b>2군</b> <button data-promo="${n}">1군 올리기</button> `:`<button data-demo="${n}">2군 내리기</button> `)+heal1(n))).join('')}</div>`;}
+  roomBox.innerHTML=`<h2>선수 능력치와 체력</h2><div class="gold">보유 골드 ${save.gold}G</div><button data-heal ${!tired||save.gold<50?'disabled':''}>체력 전부 회복 · 50G</button><div class="row">${nums().map(n=>card(n,(n>20?`<b>2군</b> <button data-promo="${n}">1군 올리기</button> `:`<button data-demo="${n}">2군 내리기</button> `)+heal1(n)+((save.inj||{})[n]?`<button data-cure="${n}" ${save.gold<100?'disabled':''}>부상 치료 100G</button>`:''))).join('')}</div>`;}
 roomBox.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.promo)promote(+d.promo);
   else if(d.demo)demote(+d.demo);
+  else if(d.cure){if(save.gold<100)return;save.gold-=100;delete save.inj[d.cure];}
   else if('heal' in d){if(save.gold<50)return;save.gold-=50;save.sta={};}
   else{const n=+d.heal1,v=(save.sta||{})[n]??1;if(save.gold<healCost(v))return;save.gold-=healCost(v);(save.sta||(save.sta={}))[n]=1;}
   store();sound(880,.3);board($('rboard'),false);roomStats();};
@@ -1031,7 +1050,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='1.8.1';
+const VERSION='1.9.0';
 $('ver').textContent='버전 '+VERSION;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
