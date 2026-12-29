@@ -61,7 +61,10 @@ button:not(.act),select{font:18px 'Black Han Sans',sans-serif;padding:10px 18px;
 <section class="panel"><div id="kitSlot"></div><div class="opts"><label>세레머니 <select id="celeSel"></select></label><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label><label>대회 <select id="mode"></select></label><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label><label>전반 전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label></div><div id="natBox" hidden>해외 리그 선택 <select id="nat"><option value="">고르기</option><option value="london">런던</option><option value="paris">파리</option><option value="italy">이탈리아</option><option value="dutch">네덜란드</option><option value="spain">스페인</option></select></div></section>
 <section class="panel"><button id="play">경기 시작</button><button id="netBtn">🌐 온라인 대전 (친구와 1:1)</button><div class="menu"><button id="roomBtn">포메이션 방</button><button id="clubBtn">내 팀·상자</button><button id="mkBtn">이적 시장</button><button id="tblBtn">순위·일정·기록</button><button id="saveBtn">💾 저장하기</button><button id="loadBtn">📂 불러오기</button><button id="keysBtn">⌨️ 조작키</button><button id="resetBtn">데이터 초기화</button></div><input type="file" id="loadFile" accept=".json,application/json" hidden></section>
 </div>
-<div id="bracket"></div><div id="ver"></div></div>
+<div id="bracket"></div><div id="ver"></div>
+<!-- 카카오 애드핏 광고: 처음 화면에만 (경기 화면에는 넣지 않는다) -->
+<div id="ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-KRQWewNP6tGoXphi" data-ad-width="320" data-ad-height="100"></ins></div>
+<script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script></div>
 <div class="screen" id="keys" hidden><h2>조작키</h2><label>방식 <select id="keyMode"><option value="basic">기본</option><option value="fifa">FIFA 방식</option><option value="custom">직접 설정</option></select></label><div id="keyList"></div><p id="keyHelp"></p><button id="keyClose">처음 화면으로</button></div>
 <div class="screen" id="net" hidden><h2>온라인 대전</h2><p>방장이 왼쪽(내 팀), 친구가 오른쪽 팀이에요. 전적·골드에는 남지 않아요.</p>
 <button id="netHost">방 만들기</button><div id="roomBox" hidden><div id="roomCode"></div><button id="netCopy">링크 복사</button></div>
@@ -1165,7 +1168,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.5.2';
+const VERSION='2.6.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
