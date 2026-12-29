@@ -146,7 +146,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="screen" id="end" hidden><h1>경기 종료</h1><div class="gold" id="endText"></div><div id="rate"></div><button id="toHome">처음 화면으로</button></div>
 </div>
 <script>
-const ACTIONS=[['up','위',['ArrowUp']],['down','아래',['ArrowDown']],['left','왼쪽',['ArrowLeft']],['right','오른쪽',['ArrowRight']],['shoot','슛 / 태클',['Space']],['pass','패스 / 선수 전환',['KeyX']],['through','스루패스',['KeyX','KeyZ']],['lob','로빙패스 / 크로스',['KeyX','KeyV']],['finesse','감아차기 (슛 중) / 볼 흘리기',['KeyZ']],['power','파워 슛 (슛 중) / 민첩한 드리블 (꾹)',['KeyV']],['sprint','질주',['ShiftLeft']],['press','압박 · 볼 지키기 (꾹)',['KeyC']],['view','침투 요청 · 2대1 / 프리킥 시점',['KeyQ']],['swap','선수 전환',['AltLeft']]];
+const ACTIONS=[['up','위',['ArrowUp']],['down','아래',['ArrowDown']],['left','왼쪽',['ArrowLeft']],['right','오른쪽',['ArrowRight']],['shoot','슛 / 태클',['Space']],['pass','패스 / 공에 가장 가까운 선수로',['KeyX']],['through','스루패스',['KeyX','KeyZ']],['lob','로빙패스 / 크로스',['KeyX','KeyV']],['finesse','감아차기 (슛 중) / 볼 흘리기',['KeyZ']],['power','파워 슛 (슛 중) / 민첩한 드리블 (꾹)',['KeyV']],['sprint','질주',['ShiftLeft']],['press','압박 · 볼 지키기 (꾹)',['KeyC']],['view','침투 요청 · 2대1 / 프리킥 시점',['KeyQ']],['swap','다음 선수로 전환',['AltLeft']]];
 const PRESET={basic:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',shoot:'Space',pass:'KeyX',through:'',lob:'',finesse:'KeyZ',power:'KeyV',sprint:'ShiftLeft',press:'KeyC',view:'KeyQ',swap:'AltLeft'},
   fifa:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',shoot:'KeyD',pass:'KeyS',through:'KeyW',lob:'KeyA',finesse:'KeyZ',power:'KeyV',sprint:'KeyE',press:'KeyC',view:'KeyQ',swap:'AltLeft'}};
 let BIND={mode:'fifa',custom:{...PRESET.fifa}},capturing=null;
@@ -212,15 +212,16 @@ function kick(p,dx,dy,v){
   const d=Math.hypot(dx,dy)||1;ball.spin=0;ball.by=p;ball.thr=dead&&msg==='스로인'?p:null;ball.z=0;ball.vz=0;sound(140,.12);p.kickT=.3;ball.o=null;ball.vx=dx/d*v;ball.vy=dy/d*v;ball.free=.12;p.cd=.4;ball.last=p.t;if(dead){dead=null;msg='';}
 }
 const charge=[null,null],switchLock=[0,0];
-// 직접 바꾼 선수는 1.5초 동안 자동 전환이 빼앗지 않는다. 연달아 누르면 다음 가까운 선수
+// 패스 키: 항상 공에 가장 가까운 선수. 전환 키(next): 그다음 가까운 선수로 차례로 넘기고 1.5초 동안 유지
 const lockP=()=>!two&&save.pro&&save.pro.lock?P.find(p=>!p.t&&!p.k&&p.s.num===save.pro.n)||null:null;
 // 내 선수만 조작할 때, 공을 쫓는 역할은 가장 가까운 동료가 맡는다
 const chaser=()=>{const me=lockP();if(!me)return null;const d=q=>Math.hypot(q.x-ball.x,q.y-ball.y);return P.filter(q=>!q.t&&!q.k&&q!==me&&!(q.down>0)).sort((a,b)=>d(a)-d(b))[0];};
 function callBall(){const p=lockP(),o=ball.o;if(menu||!running||cele||dead||fp||pause>0||!p||!o||o.t||o===p)return;const dx=p.x+p.fx*25-o.x,dy=p.y+p.fy*25-o.y;say('여기!',p.x,p.y);kick(o,dx,dy,Math.min(700,Math.hypot(dx,dy)*1.15+180));}
-function swapMan(t){if(!t&&lockP()){callBall();return;}const cur=sel[t];if(menu||!running||cele||dead||fp||pause>0||!cur||ball.o&&ball.o.t===t&&!ball.o.k)return;
-  const d=q=>Math.hypot(q.x-ball.x,q.y-ball.y),list=P.filter(q=>q.t===t&&!q.k).sort((a,b)=>d(a)-d(b));
+function swapMan(t,next){if(!t&&lockP()){callBall();return;}const cur=sel[t];if(menu||!running||cele||dead||fp||pause>0||!cur||ball.o&&ball.o.t===t&&!ball.o.k)return;
+  const bx=ball.x+ball.vx*.3,by=ball.y+ball.vy*.3,d=q=>Math.hypot(q.x-bx,q.y-by)+(q.fall>0||q.down>0?200:0),list=P.filter(q=>q.t===t&&!q.k).sort((a,b)=>d(a)-d(b));
+  if(!next){sel[t]=list[0];switchLock[t]=.3;return;}
   sel[t]=switchLock[t]>0?list[(list.indexOf(cur)+1)%list.length]:list.find(q=>q!==cur);switchLock[t]=1.5;}
-for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(e.code!=='AltLeft'&&e.code!=='AltRight')return;if(menu)return;e.preventDefault();if(type==='keydown'&&!e.repeat)swapMan(0);});
+for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(e.code!=='AltLeft'&&e.code!=='AltRight')return;if(menu)return;e.preventDefault();if(type==='keydown'&&!e.repeat)swapMan(0,true);});
 let shotType=0,shotX=0;
 const N=11,KO=9;
 const FM={'4-3-3':[[190,80],[160,210],[160,350],[190,480],[300,150],[270,280],[300,410],[420,110],[440,280],[420,450]],'4-4-2':[[190,80],[160,210],[160,350],[190,480],[340,80],[290,210],[290,350],[340,480],[430,210],[430,350]],'3-5-2':[[170,140],[155,280],[170,420],[300,60],[280,190],[270,280],[280,370],[300,500],[430,210],[430,350]],'4-2-3-1':[[190,80],[160,210],[160,350],[190,480],[260,210],[260,350],[360,90],[350,280],[360,470],[440,280]]};
@@ -1292,7 +1293,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.9.0';
+const VERSION='2.9.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1424,7 +1425,7 @@ function guestKey(code,v){const R=net.keys;if(!!R[code]===v)return;R[code]=v;if(
   if(v){if(code==='Space'){shotType=0;press(1);}
     if(code==='KeyX'){passType=R.KeyZ?2:0;if(ball.o===sel[1])press(1,'p');else swapMan(1);}
     if(code==='KeyQ')askRun(1);if(code==='KeyC'||code==='ShiftLeft')tapSprint(1);
-    if(code==='AltLeft')swapMan(1);
+    if(code==='AltLeft')swapMan(1,true);
     if((code==='KeyZ'||code==='KeyV')&&charge[1]!==null){const s=code==='KeyZ'?1:-1;if(kind==='p')passType=-s;else shotType=s;}}
   else{if(code==='Space'&&kind==='s')release(1);if(code==='KeyX'&&kind==='p')release(1);}}
 function guestPad(){const R=net.keys;stick2.dx=(R.ArrowRight?1:0)-(R.ArrowLeft?1:0);stick2.dy=(R.ArrowDown?1:0)-(R.ArrowUp?1:0);sprint2=!!(R.ShiftLeft||R.KeyC);
