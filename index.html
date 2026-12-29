@@ -84,7 +84,7 @@ button:disabled{opacity:.4;cursor:default}
 #proT{grid-column:2/4;position:relative;overflow:hidden}#proT canvas{position:absolute;right:6px;top:4px;height:250px;width:auto;pointer-events:none}#netT{position:relative}
 #rankT h2{margin-bottom:6px}#rankT{padding:16px 12px}#rankT h2{padding-left:8px}#rankT td{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rankT table{table-layout:fixed}#rankT td:first-child{width:14px}#rankT td:last-child{width:24px}
 #setT{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:12px 16px}#setT label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 104px}#setT select{margin:2px 0 0;padding:8px 6px;font-size:16px;width:100%}#setT>button{margin:0;padding:9px 16px}#kitSlot,#kitSlot>div{display:contents}#kitSlot br,#kp{display:none!important}
-#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
+#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#endAd{margin:64px auto 0;width:300px}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
 /* 선수단·이적 시장 */
 #club[data-v=squad] .mk,#club[data-v=market] .sq{display:none}#club .t{margin-bottom:12px}#extra .t{margin:0}
 .card{box-sizing:border-box;width:200px;border-radius:6px;padding:10px 10px 12px;font-size:14px;text-align:center}.card b{font:900 15px var(--ui);display:inline}.card strong{font-size:18px;font-weight:900}.card small{color:inherit;font-weight:900}.head i{font:900 21px/40px var(--ui);background:var(--ink);color:#fff}
@@ -122,7 +122,7 @@ button:disabled{opacity:.4;cursor:default}
 <section class="t" id="rankT"><h2>순위</h2><div id="rankBox"></div></section>
 <section class="t" id="setT"><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label><label>전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label><label>대회 <select id="mode"></select></label><div id="kitSlot"></div><label>세레머니 <select id="celeSel"></select></label><button id="roomBtn">포메이션 방</button></section>
 <div id="natBox" hidden>해외 리그 선택 <select id="nat"><option value="">고르기</option><option value="london">런던</option><option value="paris">파리</option><option value="italy">이탈리아</option><option value="dutch">네덜란드</option><option value="spain">스페인</option></select></div><div id="bracket"></div>
-<!-- 카카오 애드핏 광고: 처음 화면에만 (경기 화면에는 넣지 않는다) -->
+<!-- 카카오 애드핏 광고: 처음 화면과 경기 종료 화면에만 (경기 화면에는 넣지 않는다) -->
 <div id="ad"><ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-KRQWewNP6tGoXphi" data-ad-width="320" data-ad-height="100"></ins></div>
 <script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async></script>
 <div id="ver"></div></div>
@@ -143,7 +143,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="screen" id="table" hidden></div>
 <div class="screen" id="award" hidden></div>
 <div class="screen" id="boxpick" hidden></div>
-<div class="screen" id="end" hidden><h1>경기 종료</h1><div class="gold" id="endText"></div><div id="rate"></div><button id="toHome">처음 화면으로</button></div>
+<div class="screen" id="end" hidden><h1>경기 종료</h1><div class="gold" id="endText"></div><div id="rate"></div><button id="toHome">처음 화면으로</button><div id="endAd"></div></div>
 </div>
 <script>
 const ACTIONS=[['up','위',['ArrowUp']],['down','아래',['ArrowDown']],['left','왼쪽',['ArrowLeft']],['right','오른쪽',['ArrowRight']],['shoot','슛 / 태클',['Space']],['pass','패스 / 공에 가장 가까운 선수로',['KeyX']],['through','스루패스',['KeyX','KeyZ']],['lob','로빙패스 / 크로스',['KeyX','KeyV']],['finesse','감아차기 (슛 중) / 볼 흘리기',['KeyZ']],['power','파워 슛 (슛 중) / 민첩한 드리블 (꾹)',['KeyV']],['sprint','질주',['ShiftLeft']],['press','압박 · 볼 지키기 (꾹)',['KeyC']],['view','침투 요청 · 2대1 / 프리킥 시점',['KeyQ']],['swap','다음 선수로 전환',['AltLeft']]];
@@ -728,6 +728,7 @@ function fpEnd(){const f=fp;fp=null;ball.by=f.p;ball.free=1;ball.spin=ball.vy=ba
 function fpStep(dt){const f=fp;f.t+=dt;if(!f.fly){f.ax=Math.max(-1.15,Math.min(1.15,f.ax+stick.dx*dt*.9));f.ay=Math.max(.05,Math.min(1.05,f.ay-stick.dy*dt*.7));if(f.ch)f.pow=Math.min(1,f.pow+dt/1.2);}
   else{f.fly+=dt;if(f.fly>f.dur+1.4)fpEnd();}}
 const oUp2=update;update=dt=>{
+  if(swap&&!menu){oUp2(dt);return;} // 교체 장면이 먼저 끝나야 프리킥이 진행된다
   stick.dx=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);stick.dy=(K.ArrowDown?1:0)-(K.ArrowUp?1:0);sprint=!!(K.ShiftLeft||K.ShiftRight||K.KeyC);
   if(K.KeyC&&!stick.dx&&!stick.dy&&!menu&&!dead&&!fp&&sel[0]&&!(ball.o?ball.o.t===0:ball.last===0)){const q=sel[0],dx=ball.x-q.x,dy=ball.y-q.y,d=Math.hypot(dx,dy)||1;if(d>14){stick.dx=dx/d;stick.dy=dy/d;}}
   if(menu)return;if(pop&&(pop.t-=dt)<0)pop=null;
@@ -1293,7 +1294,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.9.2';
+const VERSION='2.10.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1555,6 +1556,10 @@ $('clubBtn').onclick=openClub('squad');$('mkBtn').onclick=openClub('market');
 $('homeTab').onclick=()=>{home();show('home');};$('roomBtn2').onclick=()=>$('roomBtn').click();
 $('tblBtn').onclick=()=>{tableView();tiles($('table'));show('table');};
 if(save.name){home();show('home');}
+// 경기 종료 화면 광고: 그 화면이 처음 보일 때 한 번만 부른다
+new MutationObserver((_,ob)=>{if($('end').hidden||!/\.github\.io$/.test(location.hostname))return;ob.disconnect();
+  $('endAd').innerHTML='<ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-XiUUhat3k99zG2r9" data-ad-width="300" data-ad-height="250"></ins>';
+  const x=document.createElement('script');x.async=true;x.src='//t1.kakaocdn.net/kas/static/ba.min.js';$('endAd').append(x);}).observe($('end'),{attributes:true,attributeFilter:['hidden']});
 // 링크로 들어온 경우 바로 입장
 {const code=new URLSearchParams(location.search).get('room');if(code){history.replaceState(null,'',location.pathname);show('net');$('joinCode').value=code;joinRoom();}}
 </script>
