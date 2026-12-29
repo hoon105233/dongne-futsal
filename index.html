@@ -144,7 +144,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="screen" id="home">
 <section class="t" id="mainT"><p id="season"></p><h2 id="meBig"></h2><div class="vs">VS</div><h2 id="foeBig"></h2><canvas id="heroArt" width="560" height="720" aria-hidden="true"></canvas><button id="play">경기 시작</button><p id="next" hidden></p></section>
 <section class="t" id="proT"><canvas id="proArt" width="480" height="600" aria-hidden="true"></canvas><button id="proBtn" class="cover"><b>내 선수 키우기</b><span id="proInfo"></span></button></section>
-<section class="t" id="netT"><button id="netBtn" class="cover"><b>온라인 대전</b><span>코드로 친구와 1:1</span></button></section>
+<section class="t" id="netT"><button id="netBtn" class="cover"><b>온라인 대전</b><span id="netInfo">코드로 친구와 1:1</span></button></section>
 <section class="t" id="rankT"><h2>순위 <span>전체 보기 ›</span></h2><div id="rankBox"></div><button id="rankBtn" class="cover" aria-label="전체 순위 보기"></button></section>
 <section class="t" id="evT"><button id="evBtn" class="cover"><b>이벤트 경기</b><span id="evInfo"></span></button></section>
 <section class="t" id="stT"><button id="stBtn" class="cover"><b>시즌 이야기</b><span id="stInfo"></span></button></section>
@@ -155,10 +155,10 @@ button:disabled{opacity:.4;cursor:default}
 <div id="ver"></div></div>
 <div class="screen" id="pro" hidden></div>
 <div class="screen" id="keys" hidden><div class="tiles"><section class="t"><h2>조작키</h2><label>방식 <select id="keyMode"><option value="basic">기본</option><option value="fifa">FIFA 방식</option><option value="custom">직접 설정</option></select></label><div id="keyList"></div></section><section class="t"><h2>조작 설명</h2><p id="keyHelp"></p></section><section class="t"><h2>난이도</h2><p>언제든 바꿀 수 있고, 다음 경기부터 적용돼요. 어려울수록 승리 골드가 많아요.</p><label>난이도 <select id="lv2"><option value="0">아주 쉬움 (승리 100G)</option><option value="1">쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label></section><section class="t"><h2>우리 팀</h2><div id="teamNow"></div><button id="teamBtn">팀 바꾸기</button></section><section class="t"><h2>저장 데이터</h2><p>파일로 저장하면 다른 기기에서도 이어서 할 수 있어요.</p><button id="saveBtn">저장하기</button><button id="loadBtn">불러오기</button><button id="resetBtn">데이터 초기화</button><button id="undoNew" hidden>초기화 전 기록 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></section></div><button id="keyClose">처음 화면으로</button></div>
-<div class="screen" id="net" hidden><h2>온라인 대전</h2><p>방장이 왼쪽(내 팀), 친구가 오른쪽 팀이에요. 전적·골드에는 남지 않아요.</p>
+<div class="screen" id="net" hidden><h2>온라인 대전</h2><p>방장이 왼쪽(내 팀), 친구가 오른쪽 팀이에요. 골드는 받지 않고, 결과는 아래 기록에 남아요.</p>
 <div class="duo"><section class="t"><h2>방 만들기</h2><p>코드가 나오면 친구에게 보내세요.</p><button id="netHost">방 만들기</button><div id="roomBox" hidden><div id="roomCode"></div><button id="netCopy">링크 복사</button></div>
 </section><section class="t"><h2>친구 방에 들어가기</h2><p>친구가 보낸 10자리 코드를 넣으세요.</p><input id="joinCode" maxlength="14" placeholder="10자리 코드" autocomplete="off" autocapitalize="characters"><button id="netGo">들어가기</button></section></div>
-<p id="netMsg" class="gold" style="font-size:17px" aria-live="polite"></p><p style="opacity:.7;font-size:13px">연결에는 외부 중계 서버를 써요. 팀 이름에 실명은 쓰지 마세요.</p><button id="netClose">처음 화면으로</button></div>
+<p id="netMsg" class="gold" style="font-size:17px" aria-live="polite"></p><p style="opacity:.7;font-size:13px">연결에는 외부 중계 서버를 써요. 팀 이름에 실명은 쓰지 마세요.</p><section class="t" id="onBox"></section><button id="netClose">처음 화면으로</button></div>
 <div class="screen" id="pauseBox" hidden><div class="bar"><h2 style="margin:0 12px 0 0">일시정지</h2><button id="resume">계속하기</button><button id="quit">경기 포기</button></div><label>포메이션 <select id="fm2"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label>
 <div><label>전술 <select id="tac2"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label> <label>감독 <select id="coach2"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label></div><div id="mboard"></div><div id="subs" hidden><h2>선수 교체</h2>빼는 선수 <select id="out"></select><br>넣는 선수 <select id="in"></select><br><button id="doSub"></button></div>
 </div>
@@ -295,7 +295,7 @@ if(copy0)save=copy0.d;else if(!FB)try{const d=JSON.parse(localStorage.getItem('f
 // 6인제 저장을 11인제로: 원래 선발은 같은 포지션 자리에 그대로 둔다
 {const a=save.start;if(a&&a.length===6)save.start=[a[0],a[1],7,8,9,a[2],10,11,a[3],a[5],a[4]];if(!a||(a.length!==6&&a.length!==11))save.start=XI.slice();
 if(!save.v11){if(save.own){for(let n=7;n<=11;n++)if(!save.own.includes(n))save.own.push(n);save.cap=Math.max(save.cap||24,save.own.length+6,30);}delete save.cpos;if(save.fm&&!FM[save.fm])delete save.fm;save.v11=1;}}
-const store=()=>{if(FB){if(UID&&!acc.lost){writeCopy(UID,save,acc.rev,acc.f);if(uiOn)storeAcc();}}else lsSet('fc-career-new',JSON.stringify(save));for(const e of ['gold','gold2'])$(e).textContent=save.gold.toLocaleString()+' G';};
+const store=()=>{if(uiOn&&net.role==='guest'&&net.started)return;if(FB){if(UID&&!acc.lost){writeCopy(UID,save,acc.rev,acc.f);if(uiOn)storeAcc();}}else lsSet('fc-career-new',JSON.stringify(save));for(const e of ['gold','gold2'])$(e).textContent=save.gold.toLocaleString()+' G';};
 const TOP=120,GRADES=[[114,'SSSS'],[108,'SSS'],[102,'SS'],[95,'S']],MAX=999,level=n=>Math.min(MAX,save.lv[n]||1),grade=n=>gradeV(ovr(n)),gradeV=v=>{const t=GRADES.find(x=>v>=x[0]);return t?t[1]:'FEDCBA'[Math.max(0,Math.min(5,Math.floor((v-47)/8)))];};
 const boost=p=>p.t===0&&!two?level(p.s.num)-1:0;
 const CHEST=[['브론즈 상자',100,1,'#a8632c'],['실버 상자',250,3,'#6f7f8f'],['골드 상자',500,7,'#c4900c']];
@@ -1432,7 +1432,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.1.1';
+const VERSION='4.2.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1485,10 +1485,10 @@ const tidy=v=>String(v||'').replace(/[<>&"'`]/g,'').slice(0,12);
 const send=(ch,o)=>{if(ch&&ch.readyState==='open')try{ch.send(JSON.stringify(o));}catch(e){}};
 function newPC(){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
   pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&net.started&&!net.relay)lost('상대와 연결이 끊겼어요.');};return pc;}
-function lost(t){if(net.dead)return;net.dead=true;clearInterval(net.timer);alert(t);location.reload();}
+function lost(t){if(net.dead||net.ended)return;onDone('x');net.dead=true;clearInterval(net.timer);alert(t);location.reload();}
 const gathered=pc=>new Promise(done=>{if(pc.iceGatheringState==='complete')return done();pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')done();});setTimeout(done,4000);});
 function wire(ch){ch.onmessage=e=>{if(net.relay)return;let d;try{d=JSON.parse(e.data);}catch(x){return;}net.role==='host'?fromGuest(d):fromHost(d);};
-  if(net.relay)return;if(ch.label==='ctl'){net.ctl=ch;ch.onclose=()=>{if(net.started&&!net.relay)lost('상대와 연결이 끊겼어요.');};ch.onopen=()=>{if(net.role==='guest'&&!net.relay)send(ch,helloMsg());};}else net.st=ch;}
+  if(net.relay)return;if(ch.label==='ctl'){net.ctl=ch;ch.onclose=()=>{if(!net.started||net.relay)return;const near=Date.now()-(net.heard||0)<4500;setTimeout(()=>near?foeLeft():lost('상대와 연결이 끊겼어요.'),300);};ch.onopen=()=>{if(net.role==='guest'&&!net.relay)send(ch,helloMsg());};}else net.st=ch;}
 // ---- 10자리 코드로 연결: 중계 서버(MQTT)로 만나서 직접 연결하고, 막히면 중계 서버를 거쳐 계속한다 ----
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const te=new TextEncoder(),td=new TextDecoder();
@@ -1535,6 +1535,7 @@ async function hostRoom(){if(net.role)return;net.role='host';netSay('방을 만�
       // 같은 친구가 다시 물으면 같은 답, 경기 전에 새로 들어온 친구면 처음부터
       if(m.id===link.peer){if(offer)post({t:'offer',to:m.id,sdp:offer});}else if(!net.started&&!net.relay)dial(m.id).catch(()=>{});return;}
     if(m.id!==link.peer)return;
+    if(m.t==='bye')return foeLeft();
     if(m.t==='ans'){if(!net.relay&&net.pc.signalingState==='have-local-offer')await net.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}
     else if(m.t==='relay'){startRelay();post({t:'relayok',to:m.id});}};
   for(let i=0;i<BROKERS.length;i++){let code='AB'[i];for(const v of crypto.getRandomValues(new Uint8Array(9)))code+=CHARS[v%32];
@@ -1544,7 +1545,7 @@ async function joinRoom(){if(net.role)return;const code=$('joinCode').value.toUp
   if(code.length!==10)return netSay('10자리 코드를 입력하세요.');net.role='guest';netSay('방을 찾는 중…');
   const fail=t=>{clearInterval(link.ask);if(link.mq)link.mq.close();link.mq=null;net.role=null;netSay(t);};
   let offered=false,answer=null,relayAt=0,found=0;const began=Date.now();
-  const handle=async m=>{if(m.t==='d')return relayData(m.m);if(m.to!==link.me)return;
+  const handle=async m=>{if(m.t==='d')return relayData(m.m);if(m.to!==link.me)return;if(m.t==='bye')return foeLeft();
     if(m.t==='offer'&&!offered){offered=true;found=Date.now();netSay('방을 찾았어요. 연결 중…');
       net.pc=newPC();net.pc.ondatachannel=e=>wire(e.channel);await net.pc.setRemoteDescription({type:'offer',sdp:m.sdp});
       await net.pc.setLocalDescription(await net.pc.createAnswer());await gathered(net.pc);answer=net.pc.localDescription.sdp;}
@@ -1564,7 +1565,7 @@ function fromGuest(d){
   if(Array.isArray(d.held)){for(const c of PLAY)if(c!=='AltLeft'&&c!=='AltRight'&&c!=='ShiftRight')guestKey(c,d.held.includes(c));return;}
   if(d.hello!==undefined&&!net.started){net.started=true;net.guest=tidy(d.hello)||'친구 팀';foe=()=>net.guest;
     two=true;newSquad();net.lk0=lks();net.lk1=(net.team1&&net.team1.lk)||{};send(net.ctl,net.init={init:{lk0:net.lk0,lk1:net.lk1,host:save.name||'방장 팀',guest:net.guest,kit:myKit&&save.kit,pn:PN}});
-    show('');start(true);intro=swap=null;$('foeName').textContent=net.guest;$('myName').textContent=save.name||'방장 팀';net.timer=setInterval(()=>{if(!(net.st&&net.st.bufferedAmount>20000))send(net.st,snapNet());},33);return;}
+    show('');start(true);intro=swap=null;onStart(net.guest);$('foeName').textContent=net.guest;$('myName').textContent=save.name||'방장 팀';net.timer=setInterval(()=>{if(!(net.st&&net.st.bufferedAmount>20000))send(net.st,snapNet());},33);return;}
   if(typeof d.k==='string')guestKey(d.k,!!d.v);}
 function guestKey(code,v){const R=net.keys;if(!!R[code]===v)return;R[code]=v;if(v&&digit(code)>=0){pickCele(1,digit(code));return;}if(menu||!running||cele)return;
   if(v){if(code==='Space'){shotType=0;press(1);}
@@ -1584,13 +1585,13 @@ let snapNet=()=>({P:P.map(p=>[p.t,p.i,p.k?1:0,p.s.num,r1(p.s.sta),yellow.has(p.t
 // ---- 손님 ----
 function fromHost(d){
   if(d.init){if(net.started)return;const x=d.init;net.lk0=cleanLk(x.lk0);net.lk1=cleanLk(x.lk1);net.started=true;ME=1;two=true;save.name=tidy(x.host);if(x.kit)save.kit={c:+x.kit.c||0,s:+x.kit.s||0};for(const k in x.pn||{})PN[+k]=tidy(x.pn[k]);
-    const g2=tidy(x.guest);foe=()=>g2;newSquad();kickoff(0);show('');running=true;cele=dead=intro=swap=null;$('myName').textContent=save.name;$('foeName').textContent=g2;
+    const g2=tidy(x.guest);foe=()=>g2;newSquad();kickoff(0);show('');running=true;cele=dead=intro=swap=null;$('myName').textContent=save.name;$('foeName').textContent=g2;onStart(x.host);
     upLocal2=update;update=dt=>{const k=1-Math.exp(-dt*14),old=performance.now()-net.at,live=running&&!dead&&!cele&&pause<=0&&old<350,me=sel[1],H1=net.held;
       const kx=(H1.has('ArrowRight')?1:0)-(H1.has('ArrowLeft')?1:0),ky=(H1.has('ArrowDown')?1:0)-(H1.has('ArrowUp')?1:0);
       for(const q of [...P,ball])if(q&&q.tx!==undefined){let vx=q.nx||0,vy=q.ny||0;
         if(q===me&&live&&(kx||ky)&&!(q.down>0||q.slide>0||q.fall>0)){const v=Math.max(120,Math.hypot(vx,vy)),n=Math.hypot(kx,ky);vx=kx/n*v;vy=ky/n*v;q.fx=kx/n;q.fy=ky/n;}
         if(live){q.tx+=vx*dt;q.ty+=vy*dt;if(q.nr)q.run+=q.nr*dt;}q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;}};return;}
-  if(d.end){showEnd(tidy(d.end.text)||d.end.text);return;}
+  if(d.end){const e=d.end.s;if(Array.isArray(e)&&!net.ended)score=[+e[0]||0,+e[1]||0];showEnd(String(d.end.text||'').replace(/[<>&"'`]/g,'').slice(0,40));return;}
   if(!d.P||!net.started)return;
   const now1=performance.now(),gap=Math.max(.02,Math.min(.4,(now1-(net.at||now1-33))/1000)),vel=(o,p,m)=>{if(!o||o.sx===undefined)return;const vx=(p.sx-o.sx)/gap,vy=(p.sy-o.sy)/gap,v=Math.hypot(vx,vy);if(v>m)return;const u=gap<.07?.5:1;p.nx=(o.nx||0)*(1-u)+vx*u;p.ny=(o.ny||0)*(1-u)+vy*u;const r=(p.run-o.sr)/gap;if(r>0&&r<40)p.nr=r;};net.at=now1;const ob=ball;
   const seen=new Map(P.map(p=>[p.t+':'+p.i,p])),was=ball&&{x:ball.x,y:ball.y},near=(o,x,y)=>o&&Math.hypot(o.x-x,o.y-y)<120;
@@ -1604,15 +1605,35 @@ const PLAY=['AltLeft','AltRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
 for(const type of ['keydown','keyup'])addEventListener(type,e=>{if(net.role!=='guest'||!net.started||!PLAY.includes(e.code))return;
   e.preventDefault();e.stopImmediatePropagation();if(e.code==='Space'&&(rc||cele)){if(type==='keydown'&&!e.repeat)tapSkip();if(type==='keydown')return;}const k=e.code==='ShiftRight'?'ShiftLeft':e.code;type==='keydown'?net.held.add(k):net.held.delete(k);if(!e.repeat)send(net.ctl,{k:e.code==='ShiftRight'?'ShiftLeft':e.code==='AltRight'?'AltLeft':e.code,v:type==='keydown'});},true);
 // ---- 연결 상태: 직접 연결인지 중계인지, 왕복 시간 ----
-const guestPg=fromGuest;fromGuest=function(d){if(d.pg!==undefined){send(net.ctl,{po:d.pg});return;}if(d.po!==undefined){netPing(d.po);return;}guestPg(d);};
-const hostPg=fromHost;fromHost=function(d){if(d.pg!==undefined){send(net.ctl,{po:d.pg});return;}if(d.po!==undefined){netPing(d.po);return;}hostPg(d);};
+const guestPg=fromGuest;fromGuest=function(d){net.heard=Date.now();if(d.pg!==undefined){send(net.ctl,{po:d.pg});return;}if(d.po!==undefined){netPing(d.po);return;}guestPg(d);};
+const hostPg=fromHost;fromHost=function(d){net.heard=Date.now();if(d.pg!==undefined){send(net.ctl,{po:d.pg});return;}if(d.po!==undefined){netPing(d.po);return;}hostPg(d);};
 function netPing(t){const ms=Math.round(performance.now()-t);if(!(ms>=0&&ms<20000))return;net.ms=net.ms?Math.round(net.ms*.6+ms*.4):ms;$('ping').hidden=false;$('ping').textContent=(net.relay?'중계 ':'직접 ')+net.ms+'ms';$('ping').style.color=net.ms<120?'#8dff9a':net.ms<250?'#ffd84a':'#ff9a8a';}
 setInterval(()=>{if(net.role&&net.started&&!net.ended)send(net.ctl,{pg:performance.now()});},3000);
+// ---- 친구 대전 기록: 경기 중에는 기기에 따로 적어 두고, 새로 열 때 내 기록(save.on)에 옮긴다 ----
+// 결과: w 승, d 무, l 패, wq 상대가 나가서 승, lq 내가 나가서 패, x 연결 끊김(승패 없음)
+const ONR={w:'승',d:'무',l:'패',wq:'승 · 상대가 나감',lq:'패 · 내가 나감',x:'끊김'},onKey=()=>'fc-on-'+((FB&&UID)||'me');
+const onList=()=>{try{const a=JSON.parse(lsGet(onKey())||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+const onPut=o=>lsSet(onKey(),JSON.stringify([...onList().filter(x=>x.id!==o.id),o]));
+const onScore=()=>net.role==='guest'?[score[1],score[0]]:[score[0],score[1]];
+function onStart(foeName){net.log={id:link.me+Date.now(),at:Date.now(),foe:tidy(foeName),s:[0,0],r:'',up:Date.now()};onPut(net.log);net.heard=Date.now();
+  if(link.key)seal(link.key,{t:'bye',id:link.me,to:link.peer}).then(m=>net.bye=m).catch(()=>{});
+  net.logT=setInterval(()=>{if(net.log.r)return;net.log.s=onScore();net.log.up=Date.now();onPut(net.log);},2000);}
+function onDone(r,sc){const o=net.log;if(!o||o.r)return false;clearInterval(net.logT);o.s=sc||onScore();o.r=r||(o.s[0]>o.s[1]?'w':o.s[0]<o.s[1]?'l':'d');o.up=Date.now();onPut(o);return true;}
+function foeLeft(){if(!net.started||net.ended||net.dead)return;onDone('wq');lost('상대가 나갔어요. 내 승리로 기록했어요.');}
+// 나갈 때: 미리 만들어 둔 인사를 바로 보내서 상대가 기다리지 않게 한다
+function onLeave(){if(!net.started||net.ended||net.dead||!onDone('lq'))return;if(link.mq&&net.bye)link.mq.pub(link.out,net.bye);}
+addEventListener('pagehide',onLeave);
+function onMerge(){if(net.role||!save.name||(FB&&(!UID||acc.lost)))return;const a=onList(),now=Date.now(),wait=a.filter(o=>!o.r&&now-o.up<15000),add=a.filter(o=>!wait.includes(o)).sort((x,y)=>x.at-y.at);if(!add.length)return;
+  const t=save.on||(save.on={n:0,w:0,d:0,l:0,log:[]});for(const o of add){const r=ONR[o.r]?o.r:'x';t.n++;if(r!=='x')t[r[0]]++;t.log.unshift([+o.at||now,tidy(o.foe),+(o.s||[])[0]||0,+(o.s||[])[1]||0,r]);}
+  t.log.length=Math.min(30,t.log.length);lsSet(onKey(),JSON.stringify(wait));store();onView();}
+function onView(){const t=save.on,sum=t?`${t.w}승 ${t.d}무 ${t.l}패`:'';$('netInfo').textContent=t?'친구 대전 '+sum:'코드로 친구와 1:1';
+  $('onBox').innerHTML='<h2>친구 대전 기록'+(t?' · '+sum:'')+'</h2>'+(t&&t.log.length?'<table><tr><th>날짜</th><th>상대</th><th>점수</th><th>결과</th></tr>'+t.log.map(([at,f,a,b,r])=>{const d=new Date(at);return `<tr><td>${d.getMonth()+1}월 ${d.getDate()}일</td><td>${tidy(f)}</td><td>${+a} : ${+b}</td><td>${ONR[r]||''}</td></tr>`;}).join('')+'</table>':'<p>아직 친구와 한 경기가 없어요.</p>')+'<p>경기 중에 나가면 패배로 남아요. 연결이 끊긴 경기는 승패에 넣지 않아요. 최근 30경기까지 보여요.</p>';}
+const homeOn=home;home=()=>{homeOn();if(uiOn)onView();};
 // ---- 끝내기와 나가기 ----
-function showEnd(text){if(net.ended)return;net.ended=true;$('rate').innerHTML='';$('endText').textContent=text;setTimeout(()=>show('end'),1200);}
-const rewardLocal=reward;reward=function(){if(net.role!=='host')return rewardLocal();const text='친선 대전 · '+result()+' '+score[0]+' : '+score[1];clearInterval(net.timer);send(net.st,snapNet());const bye=()=>send(net.ctl,{end:{text}});bye();let n=0;const r=setInterval(()=>{bye();if(++n>5)clearInterval(r);},1000);showEnd(text);};
+function showEnd(text){if(net.ended)return;onDone();net.ended=true;$('rate').innerHTML='';$('endText').textContent=text;setTimeout(()=>show('end'),1200);}
+const rewardLocal=reward;reward=function(){if(net.role!=='host')return rewardLocal();const text='친선 대전 · '+result()+' '+score[0]+' : '+score[1];clearInterval(net.timer);send(net.st,snapNet());const bye=()=>send(net.ctl,{end:{text,s:score}});bye();let n=0;const r=setInterval(()=>{bye();if(++n>5)clearInterval(r);},1000);showEnd(text);};
 const infoLocal=info;info=function(p){if(!net.role)infoLocal(p);};
-const pauseLocal=$('pauseBtn').onclick;$('pauseBtn').onclick=()=>{if(!net.started)return pauseLocal();if(confirm('대전에서 나갈까요?'))location.reload();};
+const pauseLocal=$('pauseBtn').onclick;$('pauseBtn').onclick=()=>{if(!net.started)return pauseLocal();if(net.ended)return location.reload();if(confirm('대전에서 나갈까요? 지금 나가면 패배로 기록돼요.')){onLeave();setTimeout(()=>location.reload(),300);}};
 const homeLocal=$('toHome').onclick;$('toHome').onclick=()=>net.role?location.reload():homeLocal();
 $('netBtn').onclick=()=>show('net');$('netHost').onclick=hostRoom;$('netGo').onclick=joinRoom;
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
@@ -2195,7 +2216,7 @@ const lifeN=s=>(s.n0||0)+(s.games||0)+((s.evs||{}).p||0),ownPl=s=>(s.own||[]).ma
 const worth=s=>Math.round((s.gold||0)+ownPl(s).reduce((a,p)=>a+Math.max(0,p.reduce((x,y)=>x+y,0)/8-35)**2*1.5+80,0));
 // 서버 규칙(firestore.rules)과 같은 기준
 const sane=s=>{const n=lifeN(s);return Number.isFinite(s.gold)&&s.gold>=0&&n<=20000&&worth(s)<=40000+n*8000&&(s.div||0)<=1+n/12;};
-const factsOf=s=>markOf(JSON.stringify([lifeN(s),s.gold,s.name,s.div,s.year,s.lg&&s.lg.r,s.own,s.start,s.nm,s.me,s.fc,s.kit,s.st&&s.st.log&&s.st.log.length,ownPl(s)]),'f');
+const factsOf=s=>markOf(JSON.stringify([lifeN(s),s.gold,s.name,s.div,s.year,s.lg&&s.lg.r,s.own,s.start,s.nm,s.me,s.fc,s.kit,s.st&&s.st.log&&s.st.log.length,ownPl(s),...(s.on?[s.on.n]:[])]),'f');
 const cloud={api:null,user:null,busy:false,hold:true,at:0,tm:0,say:'',last:0};
 const dirty=()=>!!save.name&&factsOf(save)!==acc.f;
 function accSay(t){cloud.say=t;const e=$('accTxt');if(e)e.textContent=t;}
@@ -2230,12 +2251,12 @@ function pickSave(l,done){$('login').innerHTML=l?`<section class="t lgb"><h1>어
   $('login').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('login').onclick=null;done(+b.dataset.i);};show('login');}
 // 서버와 맞추기
 const calm=()=>!running&&!net.role&&!mk;
-async function firstSync(u){cloud.user=u;if(!calm()){setTimeout(()=>firstSync(u),4000);return;}let o;try{o=await cloud.api.get(UID);}catch(e){accSay('오프라인이에요. 기록은 이 기기에 저장되고, 인터넷이 되면 올라가요.');cloud.retry=true;return;}
+async function firstSync(u){cloud.user=u;if(!calm()){setTimeout(()=>firstSync(u),4000);return;}let o;try{o=await cloud.api.get(UID);}catch(e){accSay('오프라인이에요. 기록은 이 기기에 저장되고, 인터넷이 되면 올라가요.');cloud.retry=true;onMerge();return;}
   if(!calm()){setTimeout(()=>firstSync(u),4000);return;}cloud.retry=false;const srv=o&&openDoc(o);
   if(srv&&(acc.lost||o.rev!==acc.rev)){const f=factsOf(srv);if(acc.lost||!dirty()||factsOf(save)===f){goIn(UID,srv,o.rev,f);return;}
     pickSave([save,srv],i=>{lsSet('fc-bak-'+UID,JSON.stringify(i?save:srv));if(i)goIn(UID,srv,o.rev,f);else goIn(UID,keepN({...save},o.n),o.rev,'');});return;}
-  if(acc.lost){acc.lost=false;}acc.rev=o?o.rev:0;if(!o)acc.f='';cloud.hold=false;accSay(o?'계정에 저장돼 있어요.':'아직 계정에 저장된 기록이 없어요.');push();}
-async function push(now){if(!FB||!cloud.user||cloud.hold||cloud.busy||!dirty())return;const wait=20000-(Date.now()-cloud.last);if(!now&&wait>0){clearTimeout(cloud.tm);cloud.tm=setTimeout(push,wait);return;}
+  if(acc.lost){acc.lost=false;}acc.rev=o?o.rev:0;if(!o)acc.f='';cloud.hold=false;onMerge();accSay(o?'계정에 저장돼 있어요.':'아직 계정에 저장된 기록이 없어요.');push();}
+async function push(now){if(net.role==='guest'&&net.started)return;if(!FB||!cloud.user||cloud.hold||cloud.busy||!dirty())return;const wait=20000-(Date.now()-cloud.last);if(!now&&wait>0){clearTimeout(cloud.tm);cloud.tm=setTimeout(push,wait);return;}
   cloud.busy=true;cloud.last=Date.now();accSay('저장하는 중…');const s=JSON.parse(JSON.stringify(save)),f=factsOf(s),rev=acc.rev+1;
   try{await cloud.api.put(UID,packDoc(s,rev,s.mig));acc.rev=rev;acc.f=f;store();const d=new Date();accSay(`계정에 저장했어요. (${d.getHours()}시 ${d.getMinutes()}분)`);}
   catch(e){if(/permission/.test(String(e&&e.code))){let o=null;try{o=await cloud.api.get(UID);}catch(x){}
@@ -2244,7 +2265,7 @@ async function push(now){if(!FB||!cloud.user||cloud.hold||cloud.busy||!dirty())r
     else accSay('오프라인이에요. 기록은 이 기기에 저장되고, 인터넷이 되면 올라가요.');}
   finally{cloud.busy=false;}if(dirty())push();}
 const storeAcc=()=>{clearTimeout(cloud.sv);cloud.sv=setTimeout(()=>push(),1500);};
-async function startAcc(){if(!FB)return;try{await loadApi();}catch(e){if(!UID){loginView('처음 한 번은 인터넷에 연결해서 로그인해야 해요.');$('gLogin').disabled=true;}else accSay('오프라인이에요. 기록은 이 기기에 저장되고, 인터넷이 되면 올라가요.');addEventListener('online',()=>setTimeout(startAcc,800),{once:true});return;}
+async function startAcc(){if(!FB)return;try{await loadApi();}catch(e){if(!UID){loginView('처음 한 번은 인터넷에 연결해서 로그인해야 해요.');$('gLogin').disabled=true;}else accSay('오프라인이에요. 기록은 이 기기에 저장되고, 인터넷이 되면 올라가요.');onMerge();addEventListener('online',()=>setTimeout(startAcc,800),{once:true});return;}
   if(!UID)loginView();cloud.api.watch(u=>{if(cloud.user||cloud.leaving)return;if(u&&u.uid===UID)firstSync(u);else if(u)enter(u).catch(e=>loginView(errText(e)));else if(UID){const f=()=>{if(!calm())return setTimeout(f,4000);lsDel('fc-uid');loginView('다시 로그인해 주세요. 이 기기에 저장된 기록은 그대로 있어요.');};f();}});}
 addEventListener('online',()=>{if(cloud.retry&&cloud.user)firstSync(cloud.user);else push(true);});document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);});
 if(FB){for(const id of ['saveBtn','loadBtn','undoNew'])$(id).hidden=true;const box=document.createElement('div');box.id='accBox';box.innerHTML='<p id="accTxt" role="status"></p><button id="accNow">지금 저장</button><button id="accOut">로그아웃</button><button id="accDel">계정과 기록 삭제</button>';$('saveBtn').parentElement.append(box);
@@ -2255,6 +2276,7 @@ if(FB){for(const id of ['saveBtn','loadBtn','undoNew'])$(id).hidden=true;const b
   twice($('accDel'),()=>'계정에 저장된 기록이 영원히 지워져요. 한 번 더 누르기',async()=>{if(!cloud.api||!cloud.user)return accSay('인터넷에 연결한 뒤에 해 주세요.');cloud.hold=cloud.leaving=true;try{await cloud.api.wipe();lsDel('fc-s-'+UID);lsDel('fc-bak-'+UID);lsDel('fc-uid');location.reload();}catch(e){cloud.hold=cloud.leaving=false;accSay('지우지 못했어요. '+errText(e));}});}
 uiOn=true;home();
 if(FB&&(!UID||acc.lost))loginView(acc.lost?'계정에서 기록을 가져오는 중…':'');else if(save.name)goHome();else{foundView();show('found');}
+if(!FB)onMerge();
 startAcc();
 // 경기 종료 화면 광고: 그 화면이 처음 보일 때 한 번만 부른다
 new MutationObserver((_,ob)=>{if($('end').hidden||!/\.github\.io$/.test(location.hostname))return;ob.disconnect();
