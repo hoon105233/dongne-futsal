@@ -1165,7 +1165,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.5.1';
+const VERSION='2.5.2';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1239,7 +1239,7 @@ async function openRoom_(code,mine,theirs,handle){const base='dongne-football/v2
     const mq=mqtt(url,t=>{link.inQ=link.inQ.then(async()=>{const m=await unseal(link.key,t);if(m){link.seen=Date.now();await handle(m);}}).catch(()=>{});},
       ()=>{clearTimeout(timer);link.mq=mq;mq.sub(base+'/'+mine);done(true);},
       up=>{clearTimeout(timer);if(up)lost('중계 서버와 연결이 끊겼어요.');else done(false);});});}
-function startRelay(){if(net.relay)return;net.relay=true;if(net.pc)net.pc.close();link.seen=Date.now();let last=0,busy=false;
+function startRelay(){if(net.relay)return;net.relay=true;if(net.pc){net.pc.onconnectionstatechange=null;net.pc.close();}link.seen=Date.now();let last=0,busy=false;
   const relay=s=>post(async()=>({t:'d',m:await pack(s)}));
   net.ctl={readyState:'open',send:relay};
   // 중계 서버는 초당 10개를 넘기면 버려서, 화면 정보는 1초에 7~8번만
@@ -1247,33 +1247,40 @@ function startRelay(){if(net.relay)return;net.relay=true;if(net.pc)net.pc.close(
   link.beat=setInterval(()=>{post({t:'ping'});if(Date.now()-link.seen>12000)lost('상대와 연결이 끊겼어요.');},2000);}
 async function relayData(m){if(!net.relay)return;try{const d=JSON.parse(await unpack(m));net.role==='host'?fromGuest(d):fromHost(d);}catch(e){}}
 const roomUrl=code=>location.origin+location.pathname+'?room='+code;
-async function hostRoom(){if(net.role)return;net.role='host';netSay('방을 만드는 중…');
+// 중계 서버는 메시지를 가끔 놓친다. 그래서 연결 단계의 말은 답이 올 때까지 거듭 보내고, 받는 쪽은 여러 번 받아도 괜찮게 한다
+async function hostRoom(){if(net.role)return;net.role='host';netSay('방을 만드는 중…');let offer=null;
+  const dial=async id=>{link.peer=id;offer=null;if(net.pc){net.pc.onconnectionstatechange=null;net.pc.close();}net.ctl=net.st=null;netSay('친구가 들어오는 중…');
+    const pc=net.pc=newPC();wire(pc.createDataChannel('ctl'));wire(pc.createDataChannel('state',{ordered:false,maxRetransmits:0}));
+    await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(pc===net.pc){offer=pc.localDescription.sdp;post({t:'offer',to:id,sdp:offer});}};
   const handle=async m=>{
-    if(m.t==='join'){if(link.peer)return;link.peer=m.id;netSay('친구가 들어오는 중…');net.pc=newPC();wire(net.pc.createDataChannel('ctl'));wire(net.pc.createDataChannel('state',{ordered:false,maxRetransmits:0}));
-      await net.pc.setLocalDescription(await net.pc.createOffer());await gathered(net.pc);post({t:'offer',to:m.id,sdp:net.pc.localDescription.sdp});}
-    else if(m.id!==link.peer&&!net.relay&&m.t!=='d')return;
-    else if(m.t==='ans'){if(!net.relay)await net.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}
-    else if(m.t==='relay'){if(!net.started){startRelay();post({t:'relayok',to:m.id});}}
-    else if(m.t==='d')await relayData(m.m);};
+    if(m.t==='d')return relayData(m.m);
+    if(m.t==='join'){
+      // 같은 친구가 다시 물으면 같은 답, 경기 전에 새로 들어온 친구면 처음부터
+      if(m.id===link.peer){if(offer)post({t:'offer',to:m.id,sdp:offer});}else if(!net.started&&!net.relay)dial(m.id).catch(()=>{});return;}
+    if(m.id!==link.peer)return;
+    if(m.t==='ans'){if(!net.relay&&net.pc.signalingState==='have-local-offer')await net.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}
+    else if(m.t==='relay'){startRelay();post({t:'relayok',to:m.id});}};
   for(let i=0;i<BROKERS.length;i++){let code='AB'[i];for(const v of crypto.getRandomValues(new Uint8Array(9)))code+=CHARS[v%32];
-    if(await openRoom_(code,'h','g',handle)){$('roomCode').textContent=code;$('roomBox').hidden=false;netSay('친구에게 코드나 링크를 보내세요. 친구가 들어오면 자동으로 시작해요.');return;}}
+    if(await openRoom_(code,'h','g',handle)){$('roomCode').textContent=code;$('roomBox').hidden=false;netSay('친구에게 코드나 링크를 보내세요. 이 화면을 켜 둔 채 기다리면 자동으로 시작해요.');return;}}
   net.role=null;netSay('중계 서버에 연결하지 못했어요. 인터넷을 확인하거나 다른 와이파이에서 해 보세요.');}
 async function joinRoom(){if(net.role)return;const code=$('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==10)return netSay('10자리 코드를 입력하세요.');net.role='guest';netSay('방을 찾는 중…');
   const fail=t=>{clearInterval(link.ask);if(link.mq)link.mq.close();link.mq=null;net.role=null;netSay(t);};
-  let offered=false;
+  let offered=false,answer=null,relayAt=0,found=0;const began=Date.now();
   const handle=async m=>{if(m.t==='d')return relayData(m.m);if(m.to!==link.me)return;
-    if(m.t==='offer'&&!offered){offered=true;clearInterval(link.ask);netSay('연결 중…');
+    if(m.t==='offer'&&!offered){offered=true;found=Date.now();netSay('방을 찾았어요. 연결 중…');
       net.pc=newPC();net.pc.ondatachannel=e=>wire(e.channel);await net.pc.setRemoteDescription({type:'offer',sdp:m.sdp});
-      await net.pc.setLocalDescription(await net.pc.createAnswer());await gathered(net.pc);
-      if(!net.forceRelay)post({t:'ans',id:link.me,sdp:net.pc.localDescription.sdp});
-      setTimeout(()=>{if(!net.started){netSay('직접 연결이 안 돼서 중계 서버로 연결해요…');post({t:'relay',id:link.me});
-        setTimeout(()=>{if(!net.started)lost('연결하지 못했어요. 방장이 새로 방을 만들고 다시 해 보세요.');},10000);}},net.forceRelay?100:7000);}
-    else if(m.t==='relayok'&&!net.relay){startRelay();const hi=()=>{if(!net.started){send(net.ctl,{hello:save.name||'친구 팀'});setTimeout(hi,1500);}};hi();
-      setInterval(()=>{if(net.started)send(net.ctl,{held:[...net.held]});},500);}};
+      await net.pc.setLocalDescription(await net.pc.createAnswer());await gathered(net.pc);answer=net.pc.localDescription.sdp;}
+    else if(m.t==='relayok'&&!net.relay){startRelay();setInterval(()=>{if(net.started)send(net.ctl,{held:[...net.held]});},500);}};
   if(!await openRoom_(code,'g','h',handle))return fail('중계 서버에 연결하지 못했어요. 인터넷을 확인하세요.');
-  let n=0;const ask=()=>{if(n++>6)return fail('방을 못 찾았어요. 코드를 확인하고, 방장이 방 화면을 켜 두었는지 확인하세요.');post({t:'join',id:link.me});};
-  ask();link.ask=setInterval(ask,2500);}
+  const step=()=>{if(net.started)return clearInterval(link.ask);const now=Date.now();
+    if(!offered){if(now-began>25000)return fail('방을 못 찾았어요. 코드를 확인하고, 방장이 방 화면을 켜 두었는지 확인하세요.');post({t:'join',id:link.me});return;}
+    if(!answer)return;
+    if(now-found>40000){clearInterval(link.ask);return lost('연결하지 못했어요. 방장이 새로 방을 만들고 다시 해 보세요.');}
+    if(net.relay){send(net.ctl,{hello:save.name||'친구 팀'});return;}
+    if(now-found<(net.forceRelay?100:8000)){if(!net.forceRelay){post({t:'ans',id:link.me,sdp:answer});send(net.ctl,{hello:save.name||'친구 팀'});}return;}
+    netSay('직접 연결이 안 돼서 중계 서버로 연결해요…');post({t:'relay',id:link.me});};
+  step();link.ask=setInterval(step,1500);}
 // ---- 방장 ----
 function fromGuest(d){
   if(d.hello!==undefined&&net.started&&net.init){send(net.ctl,net.init);return;}
