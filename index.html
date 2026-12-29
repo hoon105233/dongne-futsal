@@ -82,7 +82,7 @@ button:disabled{opacity:.4;cursor:default}
 #mainT canvas{position:absolute;right:-6px;bottom:-26px;height:104%;width:auto}#home #play{background:var(--ink)!important;color:#fff!important;font-size:26px;padding:12px 38px;margin:auto 0 0;z-index:1}#home #play:hover{background:#1b2f63!important}
 #home .t button.cover{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;background:none;text-align:left;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;font-weight:500;color:var(--dim);font-size:16px;line-height:1.5}#home .t button.cover{padding:18px 20px;border-radius:0}#home .cover b{font-size:22px;font-weight:900;color:#fff;margin-bottom:4px}#home .cover:hover{background:#ffffff12}
 #proT{grid-column:2/4;position:relative;overflow:hidden}#proT canvas{position:absolute;right:6px;top:4px;height:250px;width:auto;pointer-events:none}#netT{position:relative}
-#rankT h2{margin-bottom:6px}#rankT{padding:16px 12px}#rankT h2{padding-left:8px}#rankT td{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rankT table{table-layout:fixed}#rankT td:first-child{width:14px}#rankT td:last-child{width:24px}
+#rankT h2{margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;padding-right:8px}#rankT h2 span{font-size:14px;font-weight:500;color:var(--lime)}#rankT{position:relative;padding:16px 12px}#rankT h2{padding-left:8px}#rankT td{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rankT table{table-layout:fixed}#rankT td:first-child{width:22px;padding-right:0}#rankT td:last-child{width:24px}
 #setT{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:12px 16px}#setT label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 104px}#setT select{margin:2px 0 0;padding:8px 6px;font-size:16px;width:100%}#setT>button{margin:0;padding:9px 16px}#kitSlot,#kitSlot>div{display:contents}#kitSlot br,#kp{display:none!important}
 #bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#endAd{margin:64px auto 0;width:300px}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
 /* 선수단·이적 시장 */
@@ -140,12 +140,12 @@ button:disabled{opacity:.4;cursor:default}
 <div id="toast" role="status" hidden></div><button id="loft" hidden style="position:absolute;right:10px;bottom:20px">각도: 중간</button>
 <div class="screen" id="found" hidden><h1>우리 팀 고르기</h1><p id="foundTxt"></p><div class="nmrow"><input id="nm" maxlength="8" placeholder="클럽 이름 직접 짓기" aria-label="클럽 이름" style="font-size:20px;padding:10px;user-select:text"><label id="lvBox">난이도 <select id="lv"><option value="0">아주 쉬움 (승리 100G)</option><option value="1" selected>쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label><button id="make">창단하기</button><button id="noChange" hidden>취소</button></div><div id="teams"></div></div>
 <div class="screen" id="event" hidden></div>
-<nav id="nav" hidden><div id="logo"></div><h1 id="clubName"></h1><div id="tovr"></div><div class="gold" id="gold"></div><i></i><button id="homeTab">홈</button><button id="clubBtn">선수단</button><button id="mkBtn">이적 시장</button><button id="tblBtn">기록</button><button id="keysBtn">설정</button></nav>
+<nav id="nav" hidden><div id="logo"></div><h1 id="clubName"></h1><div id="tovr"></div><div class="gold" id="gold"></div><i></i><button id="homeTab">홈</button><button id="clubBtn">선수단</button><button id="mkBtn">이적 시장</button><button id="tblBtn">순위·기록</button><button id="keysBtn">설정</button></nav>
 <div class="screen" id="home">
 <section class="t" id="mainT"><p id="season"></p><h2 id="meBig"></h2><div class="vs">VS</div><h2 id="foeBig"></h2><canvas id="heroArt" width="560" height="720" aria-hidden="true"></canvas><button id="play">경기 시작</button><p id="next" hidden></p></section>
 <section class="t" id="proT"><canvas id="proArt" width="480" height="600" aria-hidden="true"></canvas><button id="proBtn" class="cover"><b>내 선수 키우기</b><span id="proInfo"></span></button></section>
 <section class="t" id="netT"><button id="netBtn" class="cover"><b>온라인 대전</b><span>코드로 친구와 1:1</span></button></section>
-<section class="t" id="rankT"><h2>순위</h2><div id="rankBox"></div></section>
+<section class="t" id="rankT"><h2>순위 <span>전체 보기 ›</span></h2><div id="rankBox"></div><button id="rankBtn" class="cover" aria-label="전체 순위 보기"></button></section>
 <section class="t" id="evT"><button id="evBtn" class="cover"><b>이벤트 경기</b><span id="evInfo"></span></button></section>
 <section class="t" id="stT"><button id="stBtn" class="cover"><b>시즌 이야기</b><span id="stInfo"></span></button></section>
 <div id="natBox" hidden>해외 리그 선택 <select id="nat"><option value="">고르기</option><option value="london">런던</option><option value="paris">파리</option><option value="italy">이탈리아</option><option value="dutch">네덜란드</option><option value="spain">스페인</option></select></div><div id="bracket"></div>
@@ -1432,7 +1432,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.1.0';
+const VERSION='4.1.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2034,7 +2034,7 @@ const homeSt=home;home=()=>{homeSt();const s=stS(),r=save.lg?save.lg.r:0,n=NEXTB
 $('stBtn').onclick=()=>{const s=stS();$('table').innerHTML='<h2>지난 이야기</h2>'+(s.log.map(x=>`<details><summary>${x.h}</summary>${x.p.map(p=>{const [k,...t]=p.split('|');return `<p>${k==='n'?'':`<b>${k==='c'?'주장':k==='m'?'감독':'라이벌'}</b> `}${t.join('|')}</p>`;}).join('')}</details>`).join('')||'<p>아직 이야기가 없어요. 리그 경기를 하면 이어져요.</p>');tiles($('table'));show('table');};
 $('homeTab').onclick=goHome;
 $('keysBtn').addEventListener('click',()=>keyView());
-$('tblBtn').onclick=()=>{tableView();tiles($('table'));show('table');};
+$('tblBtn').onclick=$('rankBtn').onclick=()=>{tableView();tiles($('table'));show('table');};
 // ===== 교체 타임: 20초 멈추고 바꾼 뒤 3초 준비 (온라인에서는 방장이 시간을 재고 양쪽이 함께 바꾼다) =====
 const BRK=20,READY=3,SUBS=5;let brk=null,bench1=[],subs1=SUBS,brkWant=[false,false],brkOpen=[SUBS,SUBS],pickOut=null;
 const benchOf=t=>t?bench1:bench,subsOf=t=>t?subs1:subsLeft,pnOf=n=>tidy((net.role==='guest'?net.pnMine:PN)[n]||n+'번');
