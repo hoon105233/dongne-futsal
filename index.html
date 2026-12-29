@@ -76,7 +76,7 @@ button:disabled{opacity:.4;cursor:default}
 .t .row{justify-content:flex-start}.tie{background:#ffffff0f;padding:14px 16px;min-width:200px}.t>.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;border-bottom:1px solid #ffffff14}
 .t table{margin:0!important;width:100%;border-spacing:0!important}.t th{color:var(--dim);font-size:14px;font-weight:500}.t td,.t th{text-align:left;padding:5px 8px}.t td:last-child,.t th:last-child{text-align:right}.on-row{background:var(--lime);color:var(--ink);font-weight:900}
 /* 처음 화면 */
-#home:not([hidden]){display:grid;grid-template-columns:1.26fr .5fr .5fr;grid-template-rows:minmax(172px,auto) minmax(172px,auto);gap:12px;align-content:start;align-items:stretch;justify-content:stretch;padding:18px max(20px,calc(50% - 540px)) 20px}
+#home:not([hidden]){display:grid;grid-template-columns:1.26fr .5fr .5fr;grid-template-rows:minmax(150px,auto) minmax(150px,auto);gap:12px;align-content:start;align-items:stretch;justify-content:stretch;padding:18px max(20px,calc(50% - 540px)) 20px}
 #mainT{grid-row:1/3;position:relative;overflow:hidden;background:var(--lime) linear-gradient(115deg,var(--lime) 55%,#9fe000 55.2%);color:var(--ink);border:0;display:flex;flex-direction:column;align-items:flex-start}
 #season{margin:0!important;font-weight:700;font-size:16px;z-index:1}#mainT h2{font-size:clamp(34px,4.6vw,54px);margin:0;letter-spacing:-.04em;line-height:1.12;z-index:1;max-width:74%}#mainT .vs{font-weight:900;font-style:italic;font-size:26px;line-height:1.1;z-index:1}
 #mainT canvas{position:absolute;right:-6px;bottom:-26px;height:104%;width:auto}#home #play{background:var(--ink)!important;color:#fff!important;font-size:26px;padding:12px 38px;margin:auto 0 0;z-index:1}#home #play:hover{background:#1b2f63!important}
@@ -84,7 +84,7 @@ button:disabled{opacity:.4;cursor:default}
 #proT{grid-column:2/4;position:relative;overflow:hidden}#proT canvas{position:absolute;right:6px;top:4px;height:250px;width:auto;pointer-events:none}#netT{position:relative}
 #rankT h2{margin-bottom:6px}#rankT{padding:16px 12px}#rankT h2{padding-left:8px}#rankT td{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rankT table{table-layout:fixed}#rankT td:first-child{width:14px}#rankT td:last-child{width:24px}
 #setT{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:12px 16px}#setT label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 104px}#setT select{margin:2px 0 0;padding:8px 6px;font-size:16px;width:100%}#setT>button{margin:0;padding:9px 16px}#kitSlot,#kitSlot>div{display:contents}#kitSlot br,#kp{display:none!important}
-#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#ad{justify-self:center}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
+#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
 /* 선수단·이적 시장 */
 #club[data-v=squad] .mk,#club[data-v=market] .sq{display:none}#club .t{margin-bottom:12px}#extra .t{margin:0}
 .card{box-sizing:border-box;width:200px;border-radius:6px;padding:10px 10px 12px;font-size:14px;text-align:center}.card b{font:900 15px var(--ui);display:inline}.card strong{font-size:18px;font-weight:900}.card small{color:inherit;font-weight:900}.head i{font:900 21px/40px var(--ui);background:var(--ink);color:#fff}
@@ -1293,7 +1293,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.9.1';
+const VERSION='2.9.2';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
