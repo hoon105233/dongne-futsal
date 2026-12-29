@@ -7,19 +7,28 @@ service cloud.firestore {
       function mine() { return request.auth != null && request.auth.uid == uid; }
       function per(d) { return 2000 + d.div * 200; }
       function fits(d) {
-        return d.keys().hasOnly(['rev', 'n', 'worth', 'gold', 'div', 'mig', 'd', 'at', 'r', 't0', 'b'])
+        return d.keys().hasOnly(['rev', 'n', 'worth', 'gold', 'div', 'mig', 'd', 'at', 'r', 't0', 'b', 'name', 'strikes', 'ban'])
           && d.keys().hasAll(['rev', 'n', 'worth', 'gold', 'div', 'mig', 'd', 'at', 'r', 't0', 'b'])
           && d.rev is int && d.n is int && d.worth is int && d.gold is int && d.div is int && d.mig is bool
           && d.r is int && d.t0 is timestamp && d.b is int
+          && (!('name' in d) || d.name is string && d.name.size() <= 60)
           && d.d is string && d.d.size() < 400000 && d.at == request.time
           && d.n >= 0 && d.n <= 20000 && d.gold >= 0 && d.gold <= d.worth && d.gold <= d.r
           && d.worth <= 40000 + d.n * 8000
           && d.r <= 20000 + d.n * per(d)
           && d.div >= 0 && d.div <= 9 && d.div * 12 <= 12 + d.n;
       }
+      // 비정상 기록 횟수와 잠금. 플레이어는 횟수를 1씩 올릴 수만 있고, 3번이면 잠긴다. 푸는 것은 콘솔에서만
+      function count(o) { return 'strikes' in o ? o.strikes : 0; }
+      function locked(o) { return 'ban' in o && o.ban == true; }
+      function same(d, o) { return !d.diff(o).affectedKeys().hasAny(['strikes', 'ban']); }
+      function strike(d, o) {
+        return d.diff(o).affectedKeys().hasOnly(['strikes', 'ban'])
+          && d.strikes == count(o) + 1 && d.ban == (d.strikes >= 3);
+      }
       // 처음 저장: 로그인한 뒤 지난 시간만큼만. 로그인이 생기기 전 기록은 2027년 1월 12일까지만 옮길 수 있다
       function first(d) {
-        return d.rev == 1 && d.t0 == request.time && d.b == d.n
+        return !('strikes' in d) && !('ban' in d) && d.rev == 1 && d.t0 == request.time && d.b == d.n
           && (d.mig ? d.n <= 200 && d.r <= 60000 && request.time < timestamp.date(2027, 1, 13)
                     : d.n * 120 <= 600 + request.time.toMillis() / 1000 - request.auth.token.auth_time);
       }
@@ -30,9 +39,12 @@ service cloud.firestore {
           && (d.n - d.b) * 120 <= 600 + (request.time.toMillis() - d.t0.toMillis()) / 1000
           && (!('r' in o) || d.r - o.r <= 15000 + (d.n - o.n) * per(d));
       }
-      allow get, delete: if mine();
+      allow get: if mine();
+      allow delete: if mine() && !locked(resource.data);
       allow create: if mine() && fits(request.resource.data) && first(request.resource.data);
-      allow update: if mine() && fits(request.resource.data) && next(request.resource.data, resource.data);
+      allow update: if mine() && !locked(resource.data)
+        && (strike(request.resource.data, resource.data)
+          || same(request.resource.data, resource.data) && fits(request.resource.data) && next(request.resource.data, resource.data));
     }
   }
 }
