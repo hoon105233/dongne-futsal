@@ -128,6 +128,8 @@ function booking(p,box){const key=p.t+':'+p.s.num,r=Math.random(),name=p.t===0&&
   sentOff.add(p.t+':'+p.i);P.splice(P.indexOf(p),1);rec=[];
   for(const t of [0,1])if(sel[t]===p)sel[t]=P.find(q=>q.t===t&&!q.k);
   say('🟥 퇴장: '+name,p.x,p.y);const el=$('toast');el.textContent='🟥 '+name+' 퇴장!';el.hidden=false;setTimeout(()=>{el.hidden=true;},3500);}
+// 수비할 때 내려갈 수 있는 한계 (h는 포메이션에서의 깊이). 공보다는 뒤에 선다
+const holdLine=(x,h,t)=>{const a=t?W-x:x,ballA=t?W-ball.x:ball.x,v=Math.max(a,Math.min(h-20,ballA-30));return t?W-v:v;};
 function keeperKick(p){
   const gap=(x,y)=>Math.min(...P.filter(q=>q.t!==p.t).map(q=>{const dx=x-p.x,dy=y-p.y,u=Math.max(0,Math.min(1,((q.x-p.x)*dx+(q.y-p.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(q.x-p.x-u*dx,q.y-p.y-u*dy);}));
   const val=q=>Math.min(120,gap(q.x,q.y))+(q.x-p.x)*(p.t?-.2:.2);
@@ -345,9 +347,9 @@ function update(dt){
         else if(near&&Math.random()<dt*1.5)keeperKick(p);
       }else if(ai&&o&&o.t===0&&p===sel[1])to(p,ball.x,ball.y,v*(Math.hypot(p.x-ball.x,p.y-ball.y)>110?.78:.62),dt);
       else if(p===sel[p.t]||(!o||o.t!==p.t)&&p===sel[p.t])to(p,ball.x,ball.y,v,dt);
-      else{const h=FM[p.t===0?$('fm').value:'4-3-3'][p.i-1],push=(ball.x-450)*.6+(o&&o.t===p.t?dir*80:-dir*40)+dir*tac[p.t]*65;
+      else{const h=FM[p.t===0?$('fm').value:'4-3-3'][p.i-1],push=o&&o.t===p.t?(ball.x-450)*.6+dir*(80+tac[p.t]*65):(ball.x-450)*.5+dir*(35+tac[p.t]*65);
         const mate=o&&o.t===p.t,mark=mate&&P.find(q=>q.t!==p.t&&Math.hypot(q.x-p.x,q.y-p.y)<75),run=mate&&h[0]>300&&Math.sin(time*1.1+p.i*2)>.4?110:0;
-        to(p,Math.max(40,Math.min(W-40,dir*Math.min(mate?offLine(p.t)-8:1e9,dir*((p.t?W-h[0]:h[0])+push+dir*run)))),(mark?(p.y>mark.y?70:-70):0)+280+(h[1]-280)*(o&&o.t===p.t?1.25:.85)+(ball.y-280)*.2,v*.85,dt);}
+        to(p,Math.max(40,Math.min(W-40,dir*Math.min(mate?offLine(p.t)-8:1e9,dir*(mate?(p.t?W-h[0]:h[0])+push+dir*run:holdLine((p.t?W-h[0]:h[0])+push,h[0],p.t))))),(mark?(p.y>mark.y?70:-70):0)+280+(h[1]-280)*(o&&o.t===p.t?1.25:.85)+(ball.y-280)*.2,v*.85,dt);}
     }
   }
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
@@ -616,7 +618,7 @@ function fpStep(dt){const f=fp;f.t+=dt;if(!f.fly){f.ax=Math.max(-1.15,Math.min(1
   else{f.fly+=dt;if(f.fly>f.dur+1.4)fpEnd();}}
 const oUp2=update;update=dt=>{
   stick.dx=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);stick.dy=(K.ArrowDown?1:0)-(K.ArrowUp?1:0);sprint=!!(K.ShiftLeft||K.ShiftRight||K.KeyC);
-  if(K.KeyC&&!menu&&!dead&&!fp&&sel[0]&&!(ball.o?ball.o.t===0:ball.last===0)){const q=sel[0],dx=ball.x-q.x,dy=ball.y-q.y,d=Math.hypot(dx,dy)||1;if(d>14){stick.dx=dx/d;stick.dy=dy/d;}}
+  if(K.KeyC&&!stick.dx&&!stick.dy&&!menu&&!dead&&!fp&&sel[0]&&!(ball.o?ball.o.t===0:ball.last===0)){const q=sel[0],dx=ball.x-q.x,dy=ball.y-q.y,d=Math.hypot(dx,dy)||1;if(d>14){stick.dx=dx/d;stick.dy=dy/d;}}
   if(menu)return;if(pop&&(pop.t-=dt)<0)pop=null;
   P.forEach(p=>{if(p.kickT>0)p.kickT-=dt;if(p.fall>0)p.fall-=dt;});
   if(foul){if((foul.t-=dt)<0){const f=foul;foul=null;if(!two&&f.team===0&&(f.box||f.x>450))takeKick(f.box,sel[0],f.x,f.y);else setPiece(f.team,f.x,f.y,f.box?'페널티킥!':'프리킥');}return;}
@@ -1163,7 +1165,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.5.0';
+const VERSION='2.5.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1173,7 +1175,7 @@ const keyName=c=>!c?'없음':({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',Arr
 const saveBind=()=>{try{localStorage.setItem('dongne-keys',JSON.stringify(BIND));}catch(e){}};
 function keyView(){const m=bindMap(),custom=BIND.mode==='custom';$('keyMode').value=BIND.mode;
   $('keyList').innerHTML='<table style="margin:8px auto;border-spacing:12px 2px;text-align:left">'+ACTIONS.filter(a=>custom||m[a[0]]).map(([id,name])=>`<tr><td>${name}</td><td>${custom?`<button data-key="${id}">${capturing===id?'누를 키를 누르세요…':keyName(m[id])}</button>`:'<b>'+keyName(m[id])+'</b>'}</td></tr>`).join('')+'</table>';
-  $('keyHelp').innerHTML=(BIND.mode==='basic'?'X를 누른 채 Z 스루패스, V 로빙패스<br>':'')+'슛 키를 누른 채 감아차기 · 파워 슛 키<br>개인기: 뒤쪽 방향 키를 빠르게 두 번 · 세트피스: 방향 키 조준'+(custom?'<br>키를 바꾸려면 버튼을 누른 뒤 새 키를 누르세요 (Esc 취소)':'');}
+  $('keyHelp').innerHTML=(BIND.mode==='basic'?'X를 누른 채 Z 스루패스, V 로빙패스<br>':'')+'슛 키를 누른 채 감아차기 · 파워 슛 키<br>압박 키: 혼자 누르면 공으로 압박, 방향 키와 함께 누르면 가속<br>개인기: 뒤쪽 방향 키를 빠르게 두 번 · 세트피스: 방향 키 조준'+(custom?'<br>키를 바꾸려면 버튼을 누른 뒤 새 키를 누르세요 (Esc 취소)':'');}
 $('keysBtn').onclick=()=>{capturing=null;keyView();show('keys');};
 $('keyClose').onclick=()=>{capturing=null;home();show('home');};
 $('keyMode').onchange=()=>{BIND.mode=$('keyMode').value;capturing=null;saveBind();keyView();$('keyMode').blur();};
@@ -1287,7 +1289,7 @@ function guestKey(code,v){const R=net.keys;if(!!R[code]===v)return;R[code]=v;if(
     if((code==='KeyZ'||code==='KeyV')&&charge[1]!==null){const s=code==='KeyZ'?1:-1;if(kind==='p')passType=-s;else shotType=s;}}
   else{if(code==='Space'&&kind==='s')release(1);if(code==='KeyX'&&kind==='p')release(1);}}
 function guestPad(){const R=net.keys;stick2.dx=(R.ArrowRight?1:0)-(R.ArrowLeft?1:0);stick2.dy=(R.ArrowDown?1:0)-(R.ArrowUp?1:0);sprint2=!!(R.ShiftLeft||R.KeyC);
-  const q=sel[1];if(R.KeyC&&!dead&&q&&!(ball.o?ball.o.t===1:ball.last===1)){const dx=ball.x-q.x,dy=ball.y-q.y,d=Math.hypot(dx,dy)||1;if(d>14){stick2.dx=dx/d;stick2.dy=dy/d;}}}
+  const q=sel[1];if(R.KeyC&&!stick2.dx&&!stick2.dy&&!dead&&q&&!(ball.o?ball.o.t===1:ball.last===1)){const dx=ball.x-q.x,dy=ball.y-q.y,d=Math.hypot(dx,dy)||1;if(d>14){stick2.dx=dx/d;stick2.dy=dy/d;}}}
 const upLocal=update;update=function(dt){if(net.role==='host'&&net.started){guestPad();if(cele)cele.replayed=true;}upLocal(dt);};
 const r1=v=>Math.round(v*10)/10,FIELDS=['x','y','fx','fy','run','sp','slide','down','fall','kickT','skill','sk','cd'];
 const snapNet=()=>({P:P.map(p=>[p.t,p.i,p.k?1:0,p.s.num,r1(p.s.sta),yellow.has(p.t+':'+p.s.num)?1:0,...FIELDS.map(k=>Math.round((p[k]||0)*100)/100)]),
