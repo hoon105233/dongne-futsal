@@ -88,7 +88,7 @@ button:disabled{opacity:.4;cursor:default}
 #proT{grid-column:2/4;position:relative;overflow:hidden}#proT canvas{position:absolute;right:6px;top:4px;height:250px;width:auto;pointer-events:none}#netT{position:relative}
 #rankT h2{margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;padding-right:8px}#rankT h2 span{font-size:14px;font-weight:500;color:var(--lime)}#rankT{position:relative;padding:16px 12px}#rankT h2{padding-left:8px}#rankT td{padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rankT table{table-layout:fixed}#rankT td:first-child{width:22px;padding-right:0}#rankT td:last-child{width:24px}
 #setT{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:12px 16px}#setT label{display:flex;flex-direction:column;font-size:14px;color:var(--dim);flex:1 1 104px}#setT select{margin:2px 0 0;padding:8px 6px;font-size:16px;width:100%}#setT>button{margin:0;padding:9px 16px}#kitSlot,#kitSlot>div{display:contents}#kitSlot br,#kp{display:none!important}
-#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#endAd{margin:64px auto 0;width:300px}.adB{margin:56px auto 0;max-width:320px}.adB:empty{display:none}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
+#bracket,#natBox,#ad,#ver{grid-column:1/-1}#bracket:empty{display:none}#natBox[hidden]{display:none}#endAd{margin:64px auto 0;width:300px}.adB{margin:44px auto;max-width:320px;height:100px;overflow:hidden}.adB[hidden]{display:none}#tbAd{margin-top:48px}.adS{position:absolute;top:110px;width:160px;height:600px;z-index:3;display:none}#adL{right:calc(50% + 590px)}#adR{left:calc(50% + 590px)}@media(min-width:1520px){.adS.on{display:block}}#adW{position:absolute;inset:60px 0 0;overflow:hidden;pointer-events:none;z-index:3}#adW .adS{top:50px;pointer-events:auto}#ver{order:1}#ad{order:2;justify-self:center;margin-top:6px}#ver{color:var(--dim);opacity:1;font-size:13px;text-align:center}
 /* 선수단·이적 시장 */
 #club[data-v=squad] .mk,#club[data-v=market] .sq{display:none}#club .t{margin-bottom:12px}#extra .t{margin:0}
 .card{box-sizing:border-box;width:200px;border-radius:6px;padding:10px 10px 12px;font-size:14px;text-align:center}.card b{font:900 15px var(--ui);display:inline}.card strong{font-size:18px;font-weight:900}.card small{color:inherit;font-weight:900}.head i{font:900 21px/40px var(--ui);background:var(--ink);color:#fff}
@@ -159,6 +159,7 @@ button:disabled{opacity:.4;cursor:default}
 <div id="ver"></div></div>
 <div class="screen" id="pro" hidden></div>
 <div class="screen" id="kitroom" hidden></div>
+<div id="adW"><div id="adL" class="adS"></div><div id="adR" class="adS"></div></div>
 <div class="screen" id="ground" hidden></div>
 <div class="screen" id="keys" hidden><div class="tiles"><section class="t"><h2>조작키</h2><label>방식 <select id="keyMode"><option value="basic">기본</option><option value="fifa">FIFA 방식</option><option value="custom">직접 설정</option></select></label><div id="keyList"></div></section><section class="t"><h2>조작 설명</h2><p id="keyHelp"></p></section><section class="t"><h2>난이도</h2><p>언제든 바꿀 수 있고, 다음 경기부터 적용돼요. 어려울수록 승리 골드가 많아요.</p><label>난이도 <select id="lv2"><option value="0">아주 쉬움 (승리 100G)</option><option value="1">쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label></section><section class="t"><h2>우리 팀</h2><div id="teamNow"></div><button id="teamBtn">팀 바꾸기</button></section><section class="t"><h2>저장 데이터</h2><p>파일로 저장하면 다른 기기에서도 이어서 할 수 있어요.</p><button id="saveBtn">저장하기</button><button id="loadBtn">불러오기</button><button id="resetBtn">데이터 초기화</button><button id="undoNew" hidden>초기화 전 기록 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></section></div><button id="keyClose">처음 화면으로</button></div>
 <div class="screen" id="net" hidden><h2>온라인 대전</h2><p>방장이 왼쪽(내 팀), 친구가 오른쪽 팀이에요. 골드는 받지 않고, 결과는 아래 기록에 남아요.</p>
@@ -170,12 +171,12 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <div class="screen" id="club" data-v="squad" hidden><div class="gold" id="gold2"></div><button id="clubClose">처음 화면으로</button>
 <section class="t sq" id="setT"><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label><label>전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label><label>대회 <select id="mode"></select></label><div id="kitSlot"></div><label>세레머니 <select id="celeSel"></select></label></section>
-<div class="sq xi"><section class="t"><h2>선발</h2><p>선수끼리 겹쳐 놓으면 자리를 바꾸고, 빈 곳에 놓으면 그 자리에 서요. 다른 포지션에 서면 능력치가 10 깎여요 (CB와 LB·RB끼리는 3).</p><div id="rboard"></div></section><section class="t"><h2>1군과 2군</h2><p>꾹 눌러 경기장이나 다른 상자로 끌거나, 눌렀다 떼서 보낼 곳을 고르세요.</p><div id="tiers"></div></section></div><section class="t sq"><h2>시설과 회복</h2><div class="row" id="build"></div></section><section class="t sq"><h2>선수 육성</h2><div class="row" id="roster"></div></section>
-<div class="mk"><section class="t"><h2>상자 열기</h2><div class="row" id="chests"></div><div class="row" id="loot" aria-live="polite"></div></section><div id="extra"></div></div><div class="sq"><div id="sqAd" class="adB"></div></div><div class="mk"><div id="mkAd" class="adB"></div></div></div>
+<div class="sq xi"><section class="t"><h2>선발</h2><p>선수끼리 겹쳐 놓으면 자리를 바꾸고, 빈 곳에 놓으면 그 자리에 서요. 다른 포지션에 서면 능력치가 10 깎여요 (CB와 LB·RB끼리는 3).</p><div id="rboard"></div></section><section class="t"><h2>1군과 2군</h2><p>꾹 눌러 경기장이나 다른 상자로 끌거나, 눌렀다 떼서 보낼 곳을 고르세요.</p><div id="tiers"></div></section></div><div class="sq"><div id="sqAd" class="adB"></div></div><section class="t sq"><h2>시설과 회복</h2><div class="row" id="build"></div></section><section class="t sq"><h2>선수 육성</h2><div class="row" id="roster"></div></section>
+<div class="mk"><section class="t"><h2>상자 열기</h2><div class="row" id="chests"></div><div class="row" id="loot" aria-live="polite"></div></section><div id="mkAd" class="adB"></div><div id="extra"></div></div></div>
 <div class="screen" id="story" hidden></div>
 <div class="screen" id="brk" hidden></div><div class="screen" id="login" hidden></div><div class="screen" id="plr" hidden></div><div class="screen" id="maker" hidden></div>
 <div class="screen" id="pinfo" hidden></div>
-<div class="screen" id="table" hidden><div id="tbIn"></div><div id="tbAd" class="adB"></div></div>
+<div class="screen" id="table" hidden><div id="tbAd" class="adB"></div><div id="tbIn"></div></div>
 <div class="screen" id="award" hidden></div>
 <div class="screen" id="boxpick" hidden></div><dialog id="send"></dialog>
 <div class="screen" id="end" hidden><h1>경기 종료</h1><div class="gold" id="endText"></div><div id="rate"></div><button id="toHome">처음 화면으로</button><div id="endAd"></div></div>
@@ -1469,7 +1470,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.5.0';
+const VERSION='4.6.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2404,11 +2405,17 @@ uiOn=true;home();
 if(FB&&(!UID||acc.lost))loginView(acc.lost?'계정에서 기록을 가져오는 중…':'');else if(save.name)goHome();else{foundView();show('found');}
 if(!FB)onMerge();
 startAcc();
-// 광고: 그 화면이 처음 보일 때 한 번만 부른다. 경기 중에는 없고, 한 페이지에 4개가 넘지 않게 오래된 것부터 뺀다
-const ADU={end:['endAd','DAN-XiUUhat3k99zG2r9',300,250],table:['tbAd','DAN-bsz1Z7ykEM0EZzMY',320,100],squad:['sqAd','DAN-sSK40BnjysRKy3S6',320,100],market:['mkAd','DAN-9cFyuPJ2H6afMHqx',320,100]},adOn=[],adOk=()=>/\.github\.io$/.test(location.hostname);
-function adShow(k){const [id,u,w,h]=ADU[k];if(!u||!adOk()||$(id).firstChild)return;while(adOn.length>2)$(adOn.shift()).innerHTML='';adOn.push(id);
+// 광고: 한 페이지에 4개까지 (처음 화면 1, 넓은 화면의 양옆 2, 지금 화면 1). 경기 중에는 없다
+// 화면 광고를 다시 부르는 것은 같은 자리에서 60초에 한 번까지
+const ADU={end:['endAd','DAN-XiUUhat3k99zG2r9',300,250],table:['tbAd','DAN-bsz1Z7ykEM0EZzMY',320,100],squad:['sqAd','DAN-sSK40BnjysRKy3S6',320,100],market:['mkAd','DAN-9cFyuPJ2H6afMHqx',320,100],L:['adL','DAN-7lCBDk2qfak4KUMi',160,600],R:['adR','DAN-qer15lYZQskjNarL',160,600]},adT={},adOk=()=>/\.github\.io$/.test(location.hostname);let adCur='';
+function adPut(k){const [id,u,w,h]=ADU[k],n=performance.now();if(!u||!adOk()||$(id).firstChild||adT[k]&&n-adT[k]<60000)return;adT[k]=n;
   $(id).innerHTML=`<ins class="kakao_ad_area" style="display:none;" data-ad-unit="${u}" data-ad-width="${w}" data-ad-height="${h}"></ins>`;const x=document.createElement('script');x.async=true;x.src='//t1.kakaocdn.net/kas/static/ba.min.js';$(id).append(x);}
-{const ob=new MutationObserver(()=>{for(const k of ['end','table'])if(!$(k).hidden)adShow(k);if(!$('club').hidden)adShow($('club').dataset.v==='market'?'market':'squad');});for(const k of ['end','table','club'])ob.observe($(k),{attributes:true,attributeFilter:['hidden','data-v']});}
+function adShow(k){if(adCur&&adCur!==k)$(ADU[adCur][0]).innerHTML='';adCur=k;adPut(k);}
+const adSide=['home','table','club'],adWide=matchMedia('(min-width:1520px)');
+function adNow(){const open=k=>!$(k).hidden;if(open('end'))adShow('end');else if(open('table'))adShow('table');else if(open('club'))adShow($('club').dataset.v==='market'?'market':'squad');
+  const on=adSide.find(open),ok=!!on&&!!save.name&&!$('nav').hidden;for(const k of ['L','R']){const e=$(ADU[k][0]);e.classList.toggle('on',ok);e.style.transform=ok?`translateY(${-$(on).scrollTop}px)`:'';if(ok&&adWide.matches)adPut(k);}}
+if(!adOk())for(const k of ['tbAd','sqAd','mkAd'])$(k).hidden=true;
+{const ob=new MutationObserver(adNow);for(const k of ['home','end','table','club','nav'])ob.observe($(k),{attributes:true,attributeFilter:['hidden','data-v']});for(const k of adSide)$(k).addEventListener('scroll',adNow,{passive:true});adWide.onchange=adNow;adNow();}
 // 링크로 들어온 경우 바로 입장
 {let code=new URLSearchParams(location.search).get('room');if(code)history.replaceState(null,'',location.pathname);try{if(FB&&!UID){if(code)sessionStorage.setItem('fc-room',code);code=null;}else if(!code){code=sessionStorage.getItem('fc-room');sessionStorage.removeItem('fc-room');}}catch(e){}if(code){show('net');$('joinCode').value=code;joinRoom();}}
 /*@close*/})();/*close@*/
