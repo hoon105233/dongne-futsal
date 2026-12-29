@@ -653,9 +653,9 @@ let intro=null,swap=null;
 function init(){save.own=save.own||[1,2,3,4,5,6,12,13,14,15,16,17].slice(0,6+(save.bench||0));for(const k of ['nm','goals'])save[k]=save[k]||{};save.boxes=save.boxes||0;save.gym=save.gym||0;save.bench=save.own.length-6;Object.assign(PN,save.nm);
   const d=new Date().toDateString();if(!save.mis||save.mis.d!==d)save.mis={d,play:0,win:0,goal:0,got:{}};}
 const rnd=a=>a[Math.random()*a.length|0];
-const NAT={london:['런던',['리버 타운','노스 게이트','레드 브리지','킹스 파크']],paris:['파리',['센 유나이티드','몽마르트 FC','루아르 AS','리옹 스타']],italy:['이탈리아',['로마 울브스','밀라노 네로','토리노 벨라','나폴리 마레']],dutch:['네덜란드',['튤립 FC','운하 SC','풍차 보이즈','오렌지 1900']],spain:['스페인',['마드리드 솔','카탈루냐 CF','세비야 로호','발렌시아 마르']]};
+const NAT={london:['런던',['런던 블루','노스 런던','런던 화이트','이스트 런던']],paris:['파리',['파리 블루','마르세유 화이트','모나코 레드','리옹 화이트']],italy:['이탈리아',['밀라노 블루','밀라노 레드','토리노 화이트','나폴리 블루']],dutch:['네덜란드',['암스테르담 레드','로테르담 레드','에인트호번 레드','위트레흐트 레드']],spain:['스페인',['마드리드 화이트','카탈루냐 FC','마드리드 레드','발렌시아 화이트']]};
 const POOL=['골목 FC','새벽 FC','철강 FC','수도 FC','항구 FC','은하 FC','한강 FC','백두 FC','태풍 FC','청룡 FC','백호 FC','번개 FC','불꽃 FC','바람 FC','파도 FC'];
-const names=(n)=>{const base=save.div>=6&&save.nat?NAT[save.nat][1].concat(POOL):POOL;return Array.from({length:n},(_,i)=>base[i%base.length]+(i>=base.length?' '+(1+(i/base.length|0)):''));};
+const names=(n)=>{const base=save.div>=6&&save.nat?NAT[save.nat][1].filter(n=>n!==save.name).concat(POOL):POOL;return Array.from({length:n},(_,i)=>base[i%base.length]+(i>=base.length?' '+(1+(i/base.length|0)):''));};
 const CUPS={cup:['FA 컵',32,1500],league:['리그컵',16,900],ucl:['챔피언스리그',32,5000]};
 let mode='league';
 function newLeague(){save.hist=[];save.lg={r:0,t:[save.name,...names(15)].map(n=>({n,p:0}))};}
@@ -1405,7 +1405,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.14.0';
+const VERSION='2.15.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1665,8 +1665,10 @@ const clubUi=club;club=()=>{clubUi();tiles($('extra'),/이적|경매/);tierView(
 const openClub=v=>()=>{$('loot').innerHTML='';$('club').dataset.v=v;club();show('club');};
 $('clubBtn').onclick=openClub('squad');$('mkBtn').onclick=openClub('market');
 // ---- 팀 고르기: 나라별 가상 클럽 [이름, 유니폼 색(KITC), 무늬, 문장 모양] ----
-const TEAMS=[['한국',[['서울 한강',0,1,0],['부산 파도',1,2,1],['전주 그린',5,0,4],['골목 유나이티드',6,3,3]]],['잉글랜드',[['리버 타운',0,0,2],['스카이 시티',8,0,1],['킹스 파크',1,0,3],['타워 힐',3,0,4]]],['스페인',[['마드리드 솔',3,3,4],['카탈루냐 CF',10,1,0],['세비야 로호',0,3,2]]],['독일',[['뮌헨 알펜',0,4,3],['루르 09',4,0,2],['라인 베르크',2,3,1]]],['이탈리아',[['밀라노 네로',2,1,0],['토리노 벨라',3,1,3],['나폴리 마레',8,2,4],['로마 울브스',7,0,2]]],['프랑스',[['센 유나이티드',9,3,0],['마르세유 포르',3,2,1],['몽마르트 FC',0,2,4]]]];
-const teamOf=n=>{for(const [,l] of TEAMS)for(const t of l)if(t[0]===n)return t;return null;};
+const TEAMS=[['한국',[['전북 그린',5,0,4],['울산 타이거',1,1,1],['서울 레드',0,1,0],['포항 아이언',0,1,2],['대전 유니언',10,0,3],['광주 피닉스',4,0,4],['강원 베어스',7,0,1],['인천 블루',1,1,0],['제주 오렌지',7,0,3],['안양 바이올렛',6,0,2],['김천 솔저스',9,0,4],['부천 레드',0,3,3]]],['잉글랜드',[['맨체스터 블루',8,0,1],['맨체스터 레드',0,0,4],['머지사이드 레드',0,0,2],['노스 런던',0,3,3],['런던 블루',1,0,4],['런던 화이트',3,0,1]]],['스페인',[['마드리드 화이트',3,0,4],['카탈루냐 FC',10,1,0],['마드리드 레드',0,1,0]]],['독일',[['뮌헨 레드',0,0,3],['도르트문트 옐로',4,0,2],['레버쿠젠 레드',0,3,1]]],['이탈리아',[['밀라노 블루',1,1,0],['밀라노 레드',0,1,0],['토리노 화이트',3,1,0],['나폴리 블루',8,0,4]]],['프랑스',[['파리 블루',9,3,0],['마르세유 화이트',3,2,1],['모나코 레드',0,3,2]]]];
+// 2.14.0에서 고른 팀의 문장을 유지하기 위한 옛 목록
+const TEAMS0=[['한국',[['서울 한강',0,1,0],['부산 파도',1,2,1],['전주 그린',5,0,4],['골목 유나이티드',6,3,3]]],['잉글랜드',[['리버 타운',0,0,2],['스카이 시티',8,0,1],['킹스 파크',1,0,3],['타워 힐',3,0,4]]],['스페인',[['마드리드 솔',3,3,4],['카탈루냐 CF',10,1,0],['세비야 로호',0,3,2]]],['독일',[['뮌헨 알펜',0,4,3],['루르 09',4,0,2],['라인 베르크',2,3,1]]],['이탈리아',[['밀라노 네로',2,1,0],['토리노 벨라',3,1,3],['나폴리 마레',8,2,4],['로마 울브스',7,0,2]]],['프랑스',[['센 유나이티드',9,3,0],['마르세유 포르',3,2,1],['몽마르트 FC',0,2,4]]]];
+const teamOf=n=>{for(const [,l] of TEAMS.concat(TEAMS0))for(const t of l)if(t[0]===n)return t;return null;};
 function crest([n,c,,p],w=60,h=70){const [,a,b]=KITC[c],ink=b==='#ffffff'||b==='#ffd84a'?b:'#ffffff',F=`fill="${b}"`,S='<path d="M3 5h54v35q-4 18-27 27Q7 58 3 40Z"',dark=/#(f2|ff|6c)/.test(a);
   return `<svg viewBox="0 0 60 70" width="${w}" height="${h}" aria-hidden="true">${S} fill="${a}"/>${[`<path ${F} opacity=".85" d="M12 5h8v55l-8-6zM40 5h8v49l-8 6z"/>`,`<path ${F} opacity=".85" d="M3 44q9-7 18 0t18 0 17 0q-6 15-26 23Q9 60 3 44z"/>`,`<path ${F} opacity=".85" d="M3 5h16l38 30v5l-3 8L3 11z"/>`,`<path ${F} opacity=".85" d="M30 5h27v35q-4 18-27 27z"/>`,`<path ${F} d="M30 45l3 7 8 .6-6 5 2 7-7-4-7 4 2-7-6-5 8-.6z"/>`][p]}${S} fill="none" stroke="#ffd84a" stroke-width="3.500"/><text x="30" y="38" text-anchor="middle" font-size="27" font-weight="900" fill="${dark?'#0a1430':ink}" stroke="${dark?'#fff':'#0a1430'}" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${n[0]}</text></svg>`;}
 let pickT=null,changing=false;var foundReady=true;
