@@ -100,7 +100,7 @@ for(const type of ['keydown','keyup'])addEventListener(type,e=>{
 </script>
 <script>let htLeft=null;const ADS=['골목치킨','번개 이온음료','튼튼 축구화','새벽분식','별빛문구'];let dpr=1,sprint=false;const cam={x:450,y:300};
 
-const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
+let $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d');
 const W=900,H=560,GT=216,GB=344,keys={},stickInit=0;
 let P=[],ball,score=[0,0],time=120,half=1,dead=null,running=false,two=false,pause=0,msg='',sel=[null,null],stick={dx:0,dy:0};
 function kickoff(side){
@@ -476,12 +476,7 @@ function extras(){
 }
 function radar(){const vw=c.clientWidth||W,w=132,h=78,x=vw/2-w/2,y=54;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#0008';g.fillRect(x,y,w,h);
   for(const p of P)oval(x+p.x/W*w,y+p.y/H*h,3,3,p.t?'#4da0ff':'#ff5a5a');oval(x+ball.x/W*w,y+ball.y/H*h,2.5,2.5,'#fff');}
-function draw(){
-  const vw=c.clientWidth||W,vh=c.clientHeight||H,z=Math.max(Math.min(vw/620,vh/400),vh/900,.6)*(foul?1.45:1);
-  const [bx,by]=foul?pr(ball.x,ball.y):mine()?pr(...landing(charge[0]??.55).map((v,i)=>(v+(i?ball.y:ball.x))/2)):pr(ball.x+Math.max(-90,Math.min(90,ball.vx*.25+(ball.o?ball.o.fx*60:0))),ball.y),hw=vw/z/2,hh=vh/z/2,cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
-  cam.x+=(cl(bx,hw-60,W+60-hw)-cam.x)*.09;cam.y+=(cl(by,hh-120,H+130-hh)-cam.y)*.09;
-  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#173d28';g.fillRect(0,0,vw,vh);
-  g.translate(vw/2,vh/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
+function scenery(){
   stands();
   for(let i=0;i<10;i++){path(rect(i*90,0,90,H),true);g.fillStyle=i%2?'#2c8a43':'#35994d';g.fill();}
   g.strokeStyle='#fffc';g.lineWidth=3;
@@ -492,7 +487,24 @@ function draw(){
   for(const x of [-210,W+90])for(let i=0;i<150;i++)oval(...pr(x+(i*31)%120,(i*67)%(H+40)),4,4,['#e5383b','#2374e1','#ffd84a','#eee'][i%4]);
   for(let i=0;i<9;i++){path(rect(i*100,-30,98,24),true);g.fillStyle=i%2?'#10291b':'#c4ff3a';g.fill();const [x,y]=pr(i*100+13,-18);adIcon(i%ADS.length,x,y,9);g.fillStyle=i%2?'#c4ff3a':'#10291b';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(ADS[i%ADS.length],...pr(i*100+60,-14));}
   goal(2,-40);goal(W-2,40);
-  const items=P.map(p=>[p.y,()=>player(p)]).concat([0,1].map(t=>[H+30,()=>coach(t)])).concat([[ball.y+1,drawBall]]).sort((a,b)=>a[0]-b[0]);
+}
+// 바뀌지 않는 배경(관중석·잔디·광고판·골대)은 한 번만 그려 두고 재사용한다
+const BG={x:-430,y:-240,w:W+860,h:960};let bgc=null,bgKey='';
+function backdrop(z){
+  const k=Math.min(2,Math.ceil(z*dpr*4)/4),key=k+'|'+(save.div<3);
+  if(key!==bgKey){bgKey=key;bgc=bgc||document.createElement('canvas');bgc.width=BG.w*k;bgc.height=BG.h*k;const main=g,was=cele;g=bgc.getContext('2d');cele=null;g.setTransform(k,0,0,k,-BG.x*k,-BG.y*k);scenery();g=main;cele=was;}
+  g.drawImage(bgc,BG.x,BG.y,BG.w,BG.h);
+  // 골 세레머니 때는 관중석을 줄마다 들썩이게
+  if(cele)for(let r=0;r<6;r++){const y=-172+r*24,j=Math.abs(Math.sin(cele.t*9+r))*4;g.drawImage(bgc,0,(y-BG.y)*k,BG.w*k,22*k,BG.x,y-j,BG.w,22);}
+}
+function draw(){
+  const vw=c.clientWidth||W,vh=c.clientHeight||H,z=Math.max(Math.min(vw/620,vh/400),vh/900,.6)*(foul?1.45:1);
+  const [bx,by]=foul?pr(ball.x,ball.y):mine()?pr(...landing(charge[0]??.55).map((v,i)=>(v+(i?ball.y:ball.x))/2)):pr(ball.x+Math.max(-90,Math.min(90,ball.vx*.25+(ball.o?ball.o.fx*60:0))),ball.y),hw=vw/z/2,hh=vh/z/2,cl=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
+  cam.x+=(cl(bx,hw-60,W+60-hw)-cam.x)*.09;cam.y+=(cl(by,hh-120,H+130-hh)-cam.y)*.09;
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#173d28';g.fillRect(0,0,vw,vh);
+  g.translate(vw/2,vh/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
+  backdrop(z);
+  const seen=p=>{const [x,y]=pr(p.x,p.y);return Math.abs(x-cam.x)<hw+50&&y>cam.y-hh-30&&y<cam.y+hh+100;},items=P.filter(seen).map(p=>[p.y,()=>player(p)]).concat([0,1].map(t=>[H+30,()=>coach(t)])).concat([[ball.y+1,drawBall]]).sort((a,b)=>a[0]-b[0]);
   for(const i of items)i[1]();
   extras();
   for(let t=0;t<2;t++)if(charge[t]!==null&&sel[t]){const [x,y]=pr(sel[t].x,sel[t].y);g.fillStyle='#10291b';g.fillRect(x-25,y-60,50,8);g.fillStyle=charge[t]>.75?'#ff5a3c':'#ffd84a';g.fillRect(x-25,y-60,50*charge[t],8);const label=kind==='p'?['스루패스','','로빙패스'][passType+1]:shotType?(shotType>0?'감아차기':'파워 슛'):'';if(label&&!mine()){g.font="18px 'Black Han Sans',sans-serif";g.textAlign='center';g.fillStyle='#fff';g.fillText(label,x,y-68);}}
@@ -717,7 +729,8 @@ $('roomBtn').onclick=openRoom;$('roomClose').onclick=()=>{home();show('home');};
 $('clubBtn').onclick=()=>{$('loot').innerHTML='';club();show('club');};
 $('clubClose').onclick=()=>{home();show('home');};
 $('make').onclick=()=>{save.name=$('nm').value.trim()||'우리 FC';save.diff=+$('lv').value;home();show('home');};
-function resize(){dpr=Math.min(2,devicePixelRatio||1);c.width=(c.clientWidth||W)*dpr;c.height=(c.clientHeight||H)*dpr;}
+let quality=1;
+function resize(){dpr=Math.min(2,devicePixelRatio||1)*quality;c.width=(c.clientWidth||W)*dpr;c.height=(c.clientHeight||H)*dpr;}
 addEventListener('resize',resize);resize();menu=true;if(save.fm)$('fm').value=save.fm;home();if(!save.name)show('found');
 kickoff();store();
 // ===== v2: 사람형 캐릭터 · 유니폼 · 스로인 · 골대 · 개인기 · 리플레이 · 터치 =====
@@ -777,6 +790,18 @@ function human(o){
   else if((o.style||0)===2)for(let i=-2;i<=2;i++){g.beginPath();g.arc(hx+i*2.7,hy-6.2+Math.abs(i)*.8,2.3,0,7);g.fill();}
   g.restore();
 }
+// 같은 동작의 선수 그림은 저장해 두고 재사용한다 (매번 새로 그리면 가장 느린 부분)
+const sprites=new Map();
+function humanFast(o){
+  if(o.pose)return human(o);
+  const step=Math.PI/8,ph=o.amp?(Math.round((o.run||0)/step)%16+16)%16:0,kk=Math.round((o.kick||0)*4),dx=o.fx<-.25?-1:o.fx>.25?1:0,back=o.fy<-.6,flat=Math.abs(o.fy)<.8,k=o.kit;
+  const q=Math.min(3,Math.max(1,Math.ceil(camZ*dpr*.7*2)/2)),key=[k.main,k.sub,k.st,k.short,k.sock,o.num,o.skin,o.hair,o.style,o.gk?1:0,ph,o.amp?1:0,kk,dx,back?1:0,flat?1:0,q].join();
+  let im=sprites.get(key);
+  if(!im){if(sprites.size>2500)sprites.clear();
+    im=document.createElement('canvas');im.width=64*q;im.height=76*q;const main=g;g=im.getContext('2d');g.setTransform(q,0,0,q,32*q,68*q);
+    human({...o,run:ph*step,kick:kk/4,fx:dx,fy:back?-.7:flat?0:.9});g=main;sprites.set(key,im);}
+  g.drawImage(im,-32,-68,64,76);
+}
 player=function(p){
   const [x,y]=pr(p.x,p.y),z=sc(p.y)*.66,joy=cele&&!replay&&cele.t>1.6&&p.t===cele.s,mv=joy&&p===cele.p&&cele.move>=0?MOVES[cele.move]:null,thr=dead&&dead.p===p&&msg==='스로인';
   g.save();g.translate(x,y);g.scale(z,z);
@@ -791,7 +816,7 @@ player=function(p){
   else if(p.down>0){g.translate(-face*(p.k?16:4),p.k?-9:-2);g.rotate(face*(p.k?1.45:.45));}
   if(p.skill>0&&!p.sk){const s=Math.cos(p.skill*14);g.scale(Math.abs(s)<.18?.18:s,1);}
   const n=p.s.num;
-  human({kit:kitOf(p),fx:p.fx,fy:p.fy,run:p.run,amp:(p.sp||0)>15?1:0,kick:p.kickT>0?Math.sin(p.kickT/.3*3.14):0,pose:thr?'throw':mv?mv[0]:joy?'joy':(p.k&&p.down>0)?'dive':'',gk:p.k,skin:(n+p.t*2+p.i)%4,hair:(n*3+p.t+p.i)%5,style:(n+p.i)%3,num:n});
+  humanFast({kit:kitOf(p),fx:p.fx,fy:p.fy,run:p.run,amp:(p.sp||0)>15?1:0,kick:p.kickT>0?Math.sin(p.kickT/.3*3.14):0,pose:thr?'throw':mv?mv[0]:joy?'joy':(p.k&&p.down>0)?'dive':'',gk:p.k,skin:(n+p.t*2+p.i)%4,hair:(n*3+p.t+p.i)%5,style:(n+p.i)%3,num:n});
   g.restore();
   g.textAlign='center';
   if(p===sel[ME]&&p.t===ME){g.fillStyle='#ffd84a';g.beginPath();g.moveTo(-6,-76);g.lineTo(6,-76);g.lineTo(0,-68);g.fill();
@@ -1168,7 +1193,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='2.6.0';
+const VERSION='2.6.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1200,7 +1225,11 @@ $('loadFile').onchange=async()=>{const f=$('loadFile').files[0];$('loadFile').va
   if(!confirm(`"${x.name}" 구단을 불러올까요? 지금 진행한 내용은 지워져요.`))return;
   try{localStorage.setItem('fc-career-new',JSON.stringify(x));}catch(e){alert('이 브라우저에서는 저장할 수 없어요.');return;}location.reload();};
 let last=performance.now();
-(function loop(now){const dt=Math.min(.033,Math.max(0,(now-last)/1000)||0);last=now||last;update(dt);draw();requestAnimationFrame(loop);})(last);
+// 화면이 느려도 경기 속도는 그대로: 밀린 시간을 나눠서 계산한다
+let slow=0,frames=0;
+(function loop(now){let dt=Math.min(.12,Math.max(0,(now-last)/1000)||0);last=now||last;
+  if(!menu&&running&&dt>0&&dt<.12){slow+=dt;if(++frames===90){if(slow/90>.026&&quality>.5&&dpr>1){quality=quality>.8?.75:.5;resize();}slow=frames=0;}}
+  do{const d=Math.min(.033,dt);update(d);dt-=d;}while(dt>.002);draw();requestAnimationFrame(loop);})(last);
 </script><script>
 // ===== 온라인 1:1 대전: 방장이 경기를 계산하고, 손님은 키 입력을 보내고 화면을 받는다 =====
 const net={held:new Set(),role:null,pc:null,ctl:null,st:null,keys:{},timer:0,started:false,ended:false,guest:''};
@@ -1290,7 +1319,7 @@ function fromGuest(d){
   if(Array.isArray(d.held)){for(const c of PLAY)if(c!=='AltLeft'&&c!=='AltRight'&&c!=='ShiftRight')guestKey(c,d.held.includes(c));return;}
   if(d.hello!==undefined&&!net.started){net.started=true;net.guest=tidy(d.hello)||'친구 팀';foe=()=>net.guest;
     send(net.ctl,net.init={init:{host:save.name||'방장 팀',guest:net.guest,kit:myKit&&save.kit,pn:PN}});
-    show('');start(true);intro=swap=null;$('foeName').textContent=net.guest;$('myName').textContent=save.name||'방장 팀';net.timer=setInterval(()=>send(net.st,snapNet()),33);return;}
+    show('');start(true);intro=swap=null;$('foeName').textContent=net.guest;$('myName').textContent=save.name||'방장 팀';net.timer=setInterval(()=>{if(!(net.st&&net.st.bufferedAmount>20000))send(net.st,snapNet());},33);return;}
   if(typeof d.k==='string')guestKey(d.k,!!d.v);}
 function guestKey(code,v){const R=net.keys;if(!!R[code]===v)return;R[code]=v;if(menu||!running||cele)return;
   if(v){if(code==='Space'){shotType=0;press(1);}
