@@ -106,7 +106,7 @@ button:disabled{opacity:.4;cursor:default}
 .xi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}#club[data-v=market] .xi{display:none}.xi .tboxes{grid-template-columns:1fr}.xi .pitch .mc{text-align:center}.xi .pitch .mc svg{width:34px;height:29px}.xi .pitch{height:720px;width:100%;box-sizing:border-box;margin-top:8px}.xi .t>p{margin:4px 0 10px}
 #game #story{padding:0;background:radial-gradient(circle at 12% 8%,#fff8d055 0,#fff8d000 16%),radial-gradient(circle at 34% 3%,#fff8d044 0,#fff8d000 14%),radial-gradient(circle at 88% 6%,#fff8d055 0,#fff8d000 17%),radial-gradient(ellipse at 50% 105%,#3c9a50 0,#1d5a30 34%,#1d5a3000 62%),linear-gradient(#070d20,#13233f 55%,#17351f)}.stbox{position:relative;max-width:920px;min-height:min(740px,100vh);margin:0 auto;display:flex;flex-direction:column;text-align:left;overflow:hidden}.sttop{padding:26px 24px 0;z-index:1}.sttop b{display:block;font-size:34px;font-weight:900;letter-spacing:-.03em}.sttop span{color:var(--lime);font-weight:700}
 #stArt{position:absolute;right:4%;bottom:120px;height:440px;width:auto}.sttalk{margin:auto 16px 20px;z-index:1;background:#081127f2;border:1px solid var(--line);border-left:5px solid var(--lime);border-radius:4px;padding:18px 22px;min-height:150px;box-sizing:border-box}.sttalk>b{color:var(--lime);font-size:18px}.sttalk p{font-size:22px;line-height:1.55;margin:4px 0 14px;word-break:keep-all}.stbtn{display:flex;flex-wrap:wrap;gap:8px}.stbtn button{margin:0;padding:10px 22px;font-weight:900}.stbtn small{display:block;font-size:14px;font-weight:500;opacity:.85}.stbtn small{color:var(--ink)}.stbtn [data-next],.stbtn [data-pick]{background:var(--lime)!important;color:var(--ink)!important}
-#table details{border-top:1px solid var(--line);padding:10px 0;text-align:left}#table summary{font-weight:900;font-size:18px;cursor:pointer}
+#onLog{max-height:380px;overflow:auto}#table details{border-top:1px solid var(--line);padding:10px 0;text-align:left}#table summary{font-weight:900;font-size:18px;cursor:pointer}
 @media(max-width:820px){.xi{grid-template-columns:minmax(0,1fr)}#stT{grid-column:1/-1}.sttop b{font-size:26px}#stArt{height:330px;bottom:190px}.sttalk p{font-size:18px}}
 .nmrow{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;margin:12px 0 18px}.nmrow [hidden]{display:none}#nm{width:230px;box-sizing:border-box}
 #teams{max-width:1000px;margin:0 auto;text-align:left}.lg{display:grid;grid-template-columns:110px 1fr;align-items:center;border-top:1px solid var(--line);padding:8px 0}.lg h2{font-size:18px;margin:0}.lg>div{display:flex;flex-wrap:wrap;gap:6px}#teams button{display:flex;align-items:center;gap:10px;margin:0;padding:8px 14px 8px 10px;min-width:186px;font-weight:700}#teams [aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}
@@ -212,14 +212,14 @@ function setPiece(t,x,y,label,keeper){
   const d=Math.hypot(450-x,280-y)||1;p.x=x;p.y=y;p.fx=(450-x)/d;p.fy=(280-y)/d;p.cd=0;
   ball.o=p;ball.off=null;ball.last=t;ball.vx=ball.vy=0;ball.inb=false;ball.x=x+p.fx*19;ball.y=y+p.fy*19;
   if(label==='스로인'){p.y=y<280?-12:H+12;p.fx=(450-p.x)/Math.hypot(450-p.x,280-p.y);p.fy=(280-p.y)/Math.hypot(450-p.x,280-p.y);ball.x=p.x;ball.y=p.y;}
-  if(!p.k||t===0||two)sel[t]=p;dead={p,w:0};msg=label;ball.thr=null;ball.z=ball.vz=0;aim=Math.atan2(p.fy,p.fx);if(t===0)P.forEach(q=>{if(q.t&&!q.k&&keeper&&q.x<300)q.x=320;});
+  if(!p.k||t===0||two)sel[t]=p;dead={p,w:0};msg=label;ball.thr=ball.two=null;ball.z=ball.vz=0;aim=Math.atan2(p.fy,p.fx);if(t===0)P.forEach(q=>{if(q.t&&!q.k&&keeper&&q.x<300)q.x=320;});
 }
 // 오프사이드 선: 상대의 뒤에서 두 번째 선수, 공, 중앙선 중 가장 앞 (공격 방향이 +)
 const offLine=t=>{const dir=t?-1:1,d=P.filter(q=>q.t!==t).map(q=>q.x*dir).sort((a,b)=>b-a)[1];return Math.max(d,ball.x*dir,W/2*dir);};
 const yellow=new Set(),sentOff=new Set();
 // 반칙한 선수에게 카드. 두 번째 경고나 거친 반칙은 퇴장 (골키퍼는 퇴장시키지 않는다)
 function booking(p,box){const key=p.t+':'+p.s.num,r=Math.random(),name=p.t===0&&!two?PN[p.s.num]:(p.t?foe():myName())+' '+p.s.num+'번';
-  let red=!p.k&&r<(box?.05:.012);const card=red||r<(box?.5:.26);if(!card)return;
+  let red=!p.k&&r<(box?.05:.015);const card=red||r<(box?.6:.36);if(!card)return;
   if(!red&&yellow.has(key))red=!p.k;
   if(!red){yellow.add(key);say('🟨 경고: '+name,p.x,p.y);return;}
   sentOff.add(p.t+':'+p.i);P.splice(P.indexOf(p),1);rec=[];
@@ -235,13 +235,13 @@ function keeperKick(p){
   else{const x=p.t?330:570,y=gap(x,40)>gap(x,520)?40:520;kick(p,x-p.x,y-p.y,720);}
 }
 // 다리를 건드린 태클 중 반칙으로 부는 비율
-const FOUL=.4;
+const FOUL=.4,FOUL_AI=.18,FOUL_NET=.25;
 function tackle(p){if(p.cd>0||p.down>0||p.slide>0)return;p.slide=.28;}
 function start(m){two=m;yellow.clear();sentOff.clear();newSquad();cele=null;menu=false;matchLv=Math.max(0,Math.min(4,2+save.div*.2+(save.diff-1)*.25));$('subs').hidden=$('club').hidden=true;score=[0,0];time=180;half=1;added=[5+Math.random()*7|0,8+Math.random()*10|0];foul=fp=pop=null;trailed=[false,false];tac=[+$('tac').value,0];running=true;pause=1;msg='준비!';kickoff(0);hud();}
 function hud(){$('score').textContent=score[0]+' : '+score[1];$('time').textContent=(half===1?'전반 ':'후반 ')+((half===1?time-90:time)>0?Math.ceil(half===1?time-90:time)+'초':'추가 +'+Math.ceil(-(half===1?time-90:time))+'/'+added[half-1]+'초');}
 function kick(p,dx,dy,v){
   if(ball.o!==p)return;
-  const d=Math.hypot(dx,dy)||1;ball.spin=0;ball.by=p;ball.thr=dead&&msg==='스로인'?p:null;ball.z=0;ball.vz=0;sound(140,.12);p.kickT=.3;ball.o=null;ball.vx=dx/d*v;ball.vy=dy/d*v;ball.free=.12;p.cd=.4;ball.last=p.t;if(dead){dead=null;msg='';}
+  const d=Math.hypot(dx,dy)||1;ball.spin=0;ball.by=p;ball.thr=dead&&msg==='스로인'?p:null;ball.two=dead&&!p.k?p:null;ball.gy=[0,1].map(t=>(P.find(q=>q.t===t&&q.k)||{y:280}).y);ball.z=0;ball.vz=0;sound(140,.12);p.kickT=.3;ball.o=null;ball.vx=dx/d*v;ball.vy=dy/d*v;ball.free=.12;p.cd=.4;ball.last=p.t;if(dead){dead=null;msg='';}
 }
 const charge=[null,null],switchLock=[0,0];
 const lockP=()=>!two&&save.pro&&save.pro.lock?P.find(p=>!p.t&&!p.k&&p.s.num===save.pro.n)||null:null;
@@ -404,7 +404,7 @@ function moves(dt){
     const want=own&&held(p.t,'KeyC')&&!pad.dx&&!pad.dy;p.guard=own?(p.guard||0)+(want?dt:0):0;p.shield=want&&p.guard<3;
     if(p.shield){const q=P.filter(q=>q.t!==p.t).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],d=q?Math.hypot(p.x-q.x,p.y-q.y):999;
       if(d<90){const k=Math.min(1,dt*9);p.fx+=((p.x-q.x)/d-p.fx)*k;p.fy+=((p.y-q.y)/d-p.fy)*k;const n=Math.hypot(p.fx,p.fy)||1;p.fx/=n;p.fy/=n;}
-      p.s.sta=Math.max(0,p.s.sta-dt*.02);}}
+      p.s.sta=Math.max(0,p.s.sta-dt*.01);}}
 }
 function press(t,k='s'){const p=sel[t];if(menu||cele||!running||pause>0||!p)return;if(ball.o===p){charge[t]=0;kind=k;}else if(k==='s')shoot(t);}
 function release(t){if(charge[t]===null)return;const q=charge[t];charge[t]=null;
@@ -437,7 +437,7 @@ function move(p,dx,dy,v,dt){if(p.agile)v*=.8;
   const k=Math.min(1,dt*(p.agile?30:14)),fx=p.fx+(dx/d-p.fx)*k,fy=p.fy+(dy/d-p.fy)*k,n=Math.hypot(fx,fy);
   if(n<.1){p.fx=dx/d;p.fy=dy/d;}else{p.fx=fx/n;p.fy=fy/n;}
   p.sp+=(Math.min(1,d)*v*(p.k?1:.66)*(1+(stat(p,5)-55)*.004)*(p.s.inj?.45:1)*((p.t?two&&sprint2:sprint)&&p===sel[p.t]&&p.s.sta>.15?1.28:1)*(.75+.25*p.s.sta)-p.sp)*Math.min(1,dt*10*(1+(stat(p,6)-55)*.012));
-  const step=p.sp*dt;p.run=(p.run||0)+step*.09;if(!p.k)p.s.sta=Math.max(0,p.s.sta-step*(p.t?1:1-.15*(save.gym||0))*(1-(stat(p,0)-55)*.008)/((p.t?sprint2:sprint)&&p===sel[p.t]?9000:22000));
+  const step=p.sp*dt;p.run=(p.run||0)+step*.09;if(!p.k)p.s.sta=Math.max(0,p.s.sta-step*(p.t?1:1-.15*(save.gym||0))*(1-(stat(p,0)-55)*.008)/((p.t?sprint2:sprint)&&p===sel[p.t]?17000:42000));
   p.x=Math.max(Math.min(18,p.x),Math.min(Math.max(W-18,p.x),p.x+p.fx*step));p.y=Math.max(Math.min(18,p.y),Math.min(Math.max(H-18,p.y),p.y+p.fy*step));
 }
 const to=(p,x,y,v,dt)=>move(p,(x-p.x)/20,(y-p.y)/20,v,dt);
@@ -481,11 +481,11 @@ function update(dt){
     if(p.down>0){p.down-=dt;continue;}
     if(p.slide>0){
       p.slide-=dt;move(p,p.fx,p.fy,380,dt);
-      if((!ball.o||ball.o.t!==p.t&&!ball.o.k&&!(ball.o.skill>0))&&Math.hypot(p.x-ball.x,p.y-ball.y)<16+(stat(p,3)-55)*.12){
+      if((!ball.o||ball.o.t!==p.t&&!ball.o.k&&!(ball.o.skill>0))&&ball.two!==p&&Math.hypot(p.x-ball.x,p.y-ball.y)<16+(stat(p,3)-55)*.12){ball.two=null;
         if(ball.o)ball.o.down=.5;ball.o=null;ball.vx=p.fx*260;ball.vy=p.fy*260;ball.free=.15;ball.last=p.t;p.slide=0;p.down=.3;p.cd=0;say('✔ 공 먼저! 깨끗한 태클',p.x,p.y);
       }else{
         const v=P.find(q=>q.t!==p.t&&Math.hypot(q.x-p.x,q.y-p.y)<19);
-        if(v&&(Math.hypot(v.x-ball.x,v.y-ball.y)>70||Math.random()>FOUL)){p.slide=0;p.down=.55;p.cd=.6;}
+        if(v&&(Math.hypot(v.x-ball.x,v.y-ball.y)>70||Math.random()>(two?FOUL_NET:p.t?FOUL_AI:FOUL))){p.slide=0;p.down=.55;p.cd=.6;}
         else if(v){if(Math.random()<.008*(1.3-stat(v,4)/100))hurt(v);const box=(p.t?v.x>W-98:v.x<98)&&v.y>168&&v.y<392;
           v.fall=1.7;p.slide=0;p.down=1.7;say('✖ 파울: 공은 못 건드리고 다리를 걸었어요',v.x,v.y);ball.o=null;ball.x=v.x+v.fx*26;ball.y=v.y+14;ball.vx=ball.vy=0;sound(2000,.5,'square');
           foul={t:1.7,team:v.t,box,x:box?(p.t?W-95:95):v.x,y:box?280:v.y};booking(p,box);return;}
@@ -528,14 +528,15 @@ function update(dt){
     if(d<17){const s=(17-d)/2/d;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s;}
   }
   if(ball.free<=0)for(const p of P){if((ball.z||0)>(p.k?48:24))continue;
+    if(ball.two===p&&!ball.o&&!(human_(p.t)&&p===sel[p.t]))continue; // 직접 조종하지 않는 선수는 알아서 피한다
     if(!p.k&&!ball.o&&human_(p.t)&&p===sel[p.t]&&held(p.t,'KeyZ')&&ball.last===p.t&&Math.hypot(ball.vx,ball.vy)>120)continue;
     if(ball.o&&ball.o.shield&&p.t!==ball.o.t)continue;
     if(p!==ball.o&&p.cd<=0&&!(ball.o&&ball.o.skill>0)&&!(p.down>0)&&!(p.slide>0)&&!(ball.o&&ball.o.k)&&Math.hypot(p.x+p.fx*8-ball.x,p.y+p.fy*8-ball.y)<(p.k?(Math.hypot(ball.vx,ball.vy)>750?13:Math.hypot(ball.vx,ball.vy)>500?16:22):p===sel[p.t]&&(p.t===0||two)?19:13)+(stat(p,7)-55)*.06+(runner&&runner.p===p?18:ball.last===p.t&&!p.k?7:0)){
       if(ball.off){const off=ball.off.includes(p);ball.off=null;if(off){say('🚩 오프사이드',p.x,p.y);sound(2000,.4,'square');setPiece(1-p.t,p.x,p.y,'프리킥');return;}}
-      if(ball.thr===p){ball.thr=null;say('✖ 2터치 반칙: 던진 선수가 다시 잡았어요',p.x,p.y);setPiece(1-p.t,p.x,p.y,'프리킥');return;}
-      ball.thr=null;
+      if(ball.thr===p||ball.two===p){const th=ball.thr===p;ball.thr=ball.two=null;say(th?'✖ 2터치 반칙: 던진 선수가 다시 잡았어요':'✖ 2터치 반칙: 찬 선수가 혼자 다시 찼어요',p.x,p.y);sound(2000,.4,'square');setPiece(1-p.t,p.x,p.y,'프리킥');return;}
+      ball.thr=ball.two=null;
       if(p.k&&!ball.o&&ball.last!==p.t&&Math.hypot(ball.vx,ball.vy)>330){
-        if(Math.random()>=saveRate(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
+        if(Math.random()>=((!p.t||two)?Math.abs(ball.y-(ball.gy?ball.gy[p.t]:p.y))<LINED?linedRate:diveRate:saveRate)(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
         const speed=Math.hypot(ball.vx,ball.vy);if(Math.random()<catchRate(speed)){ball.spin=0;ball.o=p;ball.last=p.t;ball.free=.25;p.down=.35;sound(320,.15,'triangle');break;}
         const side=Math.sign(ball.y-p.y)||(Math.random()<.5?-1:1);
         ball.vx=(p.t?-1:1)*(60+Math.random()*180);ball.vy=side*(280+Math.random()*120);ball.spin=0;ball.last=p.t;ball.free=.18;p.cd=.9;p.down=.45;sound(220,.2,'square');break;
@@ -1370,6 +1371,8 @@ const drawFk=draw;draw=function(){drawFk();const a=!menu&&!replay&&fp&&!fp.fly&&
 const catchRate=v=>v<500?.75:v<700?.5:.25;
 // 골키퍼 선방률: 가치 40이면 35%, 100에 가까우면 70%
 const saveRate=v=>Math.max(.35,Math.min(.7,.35+(v-40)*.006));
+// 슛 하는 순간 이미 공이 올 자리에 서 있었으면 LINED 안, 몸을 옮겨서 막으면 diveRate
+const LINED=20,linedRate=v=>Math.max(.9,Math.min(.97,.9+(v-40)*.0015)),diveRate=v=>Math.min(.8,saveRate(v)+.12);
 const keeperValue=p=>p.t===0&&!two?ovr(p.s.num)-posPen(p.s.num,p.i):52+save.div*4;
 // 선수 수집: 수용 인원, 상자에서 새 선수 고르기
 const NAMES=('가람 가온 강민 건 겸 경민 고운 관우 규민 기범 나온 남준 다온 다훈 단우 대현 도경 도진 동하 라엘 라온 로운 로이 루빈 리안 마루 무진 민규 민혁 바다 바람 범수 보검 빈 산 상민 새벽 서진 석현 선호 성빈 세찬 솔 수빈 수혁 슬찬 시원 시헌 아론 아인 안 여준 연준 영재 예성 예찬 온유 요한 우빈 우주 원빈 유건 유성 윤호 율 은성 은찬 이든 이레 이현 인우 재민 재원 정민 제이 준서 준혁 지안 지오 진우 찬영 채운 태건 태윤 태현 하늘 하람 하윤 한별 한빛 해솔 현준 형준 호연 효준 휘 강산 누리 도윤 민재 서율 시후 우진 지훈 현수').split(' ');
@@ -1432,7 +1435,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.2.0';
+const VERSION='4.3.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1611,29 +1614,29 @@ function netPing(t){const ms=Math.round(performance.now()-t);if(!(ms>=0&&ms<2000
 setInterval(()=>{if(net.role&&net.started&&!net.ended)send(net.ctl,{pg:performance.now()});},3000);
 // ---- 친구 대전 기록: 경기 중에는 기기에 따로 적어 두고, 새로 열 때 내 기록(save.on)에 옮긴다 ----
 // 결과: w 승, d 무, l 패, wq 상대가 나가서 승, lq 내가 나가서 패, x 연결 끊김(승패 없음)
-const ONR={w:'승',d:'무',l:'패',wq:'승 · 상대가 나감',lq:'패 · 내가 나감',x:'끊김'},onKey=()=>'fc-on-'+((FB&&UID)||'me');
+const QUITG=500,ONR={w:'승',d:'무',l:'패',wq:'승 · 상대가 나감',lq:'패 · 내가 나감',x:'끊김'},onKey=()=>'fc-on-'+((FB&&UID)||'me');
 const onList=()=>{try{const a=JSON.parse(lsGet(onKey())||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
 const onPut=o=>lsSet(onKey(),JSON.stringify([...onList().filter(x=>x.id!==o.id),o]));
 const onScore=()=>net.role==='guest'?[score[1],score[0]]:[score[0],score[1]];
 function onStart(foeName){net.log={id:link.me+Date.now(),at:Date.now(),foe:tidy(foeName),s:[0,0],r:'',up:Date.now()};onPut(net.log);net.heard=Date.now();
   if(link.key)seal(link.key,{t:'bye',id:link.me,to:link.peer}).then(m=>net.bye=m).catch(()=>{});
   net.logT=setInterval(()=>{if(net.log.r)return;net.log.s=onScore();net.log.up=Date.now();onPut(net.log);},2000);}
-function onDone(r,sc){const o=net.log;if(!o||o.r)return false;clearInterval(net.logT);o.s=sc||onScore();o.r=r||(o.s[0]>o.s[1]?'w':o.s[0]<o.s[1]?'l':'d');o.up=Date.now();onPut(o);return true;}
+function onDone(r,sc){const o=net.log;if(!o||o.r)return false;clearInterval(net.logT);o.s=sc||onScore();o.r=r||(o.s[0]>o.s[1]?'w':o.s[0]<o.s[1]?'l':'d');if(o.r==='lq')o.g=QUITG;o.up=Date.now();onPut(o);return true;}
 function foeLeft(){if(!net.started||net.ended||net.dead)return;onDone('wq');lost('상대가 나갔어요. 내 승리로 기록했어요.');}
 // 나갈 때: 미리 만들어 둔 인사를 바로 보내서 상대가 기다리지 않게 한다
 function onLeave(){if(!net.started||net.ended||net.dead||!onDone('lq'))return;if(link.mq&&net.bye)link.mq.pub(link.out,net.bye);}
 addEventListener('pagehide',onLeave);
 function onMerge(){if(net.role||!save.name||(FB&&(!UID||acc.lost)))return;const a=onList(),now=Date.now(),wait=a.filter(o=>!o.r&&now-o.up<15000),add=a.filter(o=>!wait.includes(o)).sort((x,y)=>x.at-y.at);if(!add.length)return;
-  const t=save.on||(save.on={n:0,w:0,d:0,l:0,log:[]});for(const o of add){const r=ONR[o.r]?o.r:'x';t.n++;if(r!=='x')t[r[0]]++;t.log.unshift([+o.at||now,tidy(o.foe),+(o.s||[])[0]||0,+(o.s||[])[1]||0,r]);}
-  t.log.length=Math.min(30,t.log.length);lsSet(onKey(),JSON.stringify(wait));store();onView();}
+  const t=save.on||(save.on={n:0,w:0,d:0,l:0,log:[]});for(const o of add){const r=ONR[o.r]?o.r:'x';t.n++;if(r!=='x')t[r[0]]++;const g=r==='lq'&&o.g?Math.min(QUITG,save.gold):0;save.gold-=g;t.log.unshift([+o.at||now,tidy(o.foe),+(o.s||[])[0]||0,+(o.s||[])[1]||0,r,g]);}
+  t.log.length=Math.min(300,t.log.length);lsSet(onKey(),JSON.stringify(wait));store();onView();}
 function onView(){const t=save.on,sum=t?`${t.w}승 ${t.d}무 ${t.l}패`:'';$('netInfo').textContent=t?'친구 대전 '+sum:'코드로 친구와 1:1';
-  $('onBox').innerHTML='<h2>친구 대전 기록'+(t?' · '+sum:'')+'</h2>'+(t&&t.log.length?'<table><tr><th>날짜</th><th>상대</th><th>점수</th><th>결과</th></tr>'+t.log.map(([at,f,a,b,r])=>{const d=new Date(at);return `<tr><td>${d.getMonth()+1}월 ${d.getDate()}일</td><td>${tidy(f)}</td><td>${+a} : ${+b}</td><td>${ONR[r]||''}</td></tr>`;}).join('')+'</table>':'<p>아직 친구와 한 경기가 없어요.</p>')+'<p>경기 중에 나가면 패배로 남아요. 연결이 끊긴 경기는 승패에 넣지 않아요. 최근 30경기까지 보여요.</p>';}
+  $('onBox').innerHTML='<h2>친구 대전 기록'+(t?' · '+sum:'')+'</h2>'+(t&&t.log.length?'<div id="onLog"><table><tr><th>날짜</th><th>상대</th><th>점수</th><th>결과</th></tr>'+t.log.map(([at,f,a,b,r,g])=>{const d=new Date(at);return `<tr><td>${d.getMonth()+1}월 ${d.getDate()}일</td><td>${tidy(f)}</td><td>${+a} : ${+b}</td><td>${ONR[r]||''}${g?` (-${+g}G)`:''}</td></tr>`;}).join('')+'</table></div>':'<p>아직 친구와 한 경기가 없어요.</p>')+'<p>경기 중에 나가면 패배로 남고 500골드를 잃어요. 연결이 끊긴 경기는 승패에 넣지 않아요.</p>';}
 const homeOn=home;home=()=>{homeOn();if(uiOn)onView();};
 // ---- 끝내기와 나가기 ----
 function showEnd(text){if(net.ended)return;onDone();net.ended=true;$('rate').innerHTML='';$('endText').textContent=text;setTimeout(()=>show('end'),1200);}
 const rewardLocal=reward;reward=function(){if(net.role!=='host')return rewardLocal();const text='친선 대전 · '+result()+' '+score[0]+' : '+score[1];clearInterval(net.timer);send(net.st,snapNet());const bye=()=>send(net.ctl,{end:{text,s:score}});bye();let n=0;const r=setInterval(()=>{bye();if(++n>5)clearInterval(r);},1000);showEnd(text);};
 const infoLocal=info;info=function(p){if(!net.role)infoLocal(p);};
-const pauseLocal=$('pauseBtn').onclick;$('pauseBtn').onclick=()=>{if(!net.started)return pauseLocal();if(net.ended)return location.reload();if(confirm('대전에서 나갈까요? 지금 나가면 패배로 기록돼요.')){onLeave();setTimeout(()=>location.reload(),300);}};
+const pauseLocal=$('pauseBtn').onclick;$('pauseBtn').onclick=()=>{if(!net.started)return pauseLocal();if(net.ended)return location.reload();if(confirm('대전에서 나갈까요? 지금 나가면 패배로 기록되고 500골드를 잃어요.')){onLeave();setTimeout(()=>location.reload(),300);}};
 const homeLocal=$('toHome').onclick;$('toHome').onclick=()=>net.role?location.reload():homeLocal();
 $('netBtn').onclick=()=>show('net');$('netHost').onclick=hostRoom;$('netGo').onclick=joinRoom;
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
