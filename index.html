@@ -904,7 +904,7 @@ $('clubBtn').onclick=()=>{$('loot').innerHTML='';club();show('club');};
 $('clubClose').onclick=()=>{home();show('home');};
 let quality=1;
 function resize(){dpr=Math.min(2,devicePixelRatio||1)*quality;c.width=(c.clientWidth||W)*dpr;c.height=(c.clientHeight||H)*dpr;}
-addEventListener('resize',resize);resize();menu=true;if(save.fm)$('fm').value=save.fm;home();if(!save.name)show('found');
+addEventListener('resize',resize);resize();menu=true;if(save.fm)$('fm').value=save.fm;init();
 kickoff();store();
 // ===== v2: 사람형 캐릭터 · 유니폼 · 스로인 · 골대 · 개인기 · 리플레이 · 터치 =====
 const KITC=[['빨강','#e5383b','#ffffff'],['파랑','#2374e1','#ffffff'],['검정','#1d1f24','#ffd84a'],['흰색','#f2f2f2','#c8102e'],['노랑','#ffd21f','#12306b'],['초록','#12964f','#ffffff'],['보라','#6b3fc4','#ffffff'],['주황','#f57c1f','#111111'],['하늘','#6cc4ee','#14284b'],['남색','#1a2f6b','#e8455a'],['자주','#8a1538','#2456b8']];
@@ -1317,12 +1317,10 @@ const rewardWc=reward;reward=()=>{const champ=mode==='wc'&&save.wc&&save.wc.team
 const homeCal=home;home=()=>{if(save.wc)mode='wc';homeCal();
   if(save.wc){$('mode').innerHTML='<option value="wc">월드컵 32강 토너먼트</option>';$('myName').textContent=save.wc.teams[0];$('clubName').textContent=`${save.name} · ${save.wc.teams[0]} 대표팀 감독`;}
   $('season').textContent=`📅 ${dateText()} · `+$('season').textContent;};
-if(save.name)home();
 // 부상 선수는 선발에서 자동 제외
 function fixLineup(){if(!save.name)return;init();save.start.forEach((n,i)=>{if(!save.inj[n])return;const free=save.own.filter(m=>!save.inj[m]&&!save.start.includes(m)).sort((a,b)=>is2(a)-is2(b)||posPen(a,i)-posPen(b,i)||ovr(b)-ovr(a));if(free.length)save.start[i]=free[0];});store();}
 const homeFix=home;home=()=>{fixLineup();homeFix();};
 const rewardFix=reward;reward=()=>{rewardFix();fixLineup();};
-if(save.name)home();
 // 직접 짜는 포메이션
 function customOption(){if(!save.cpos)return;FM.custom=save.cpos;for(const id of ['fm']){const el=$(id);if(el&&!el.querySelector('[value=custom]'))el.add(new Option('내 포메이션','custom'));}}
 function place(i,left,top){const cur=FM[$('fm').value].map(q=>[...q]),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1429,7 +1427,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.0.0';
+const VERSION='4.0.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2235,8 +2233,8 @@ if(FB){for(const id of ['saveBtn','loadBtn','undoNew'])$(id).hidden=true;const b
   const twice=(b,t,f)=>{const o=b.textContent;b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t();setTimeout(()=>{delete b.dataset.sure;b.textContent=o;},5000);return;}delete b.dataset.sure;b.textContent=o;f();};};
   twice($('accOut'),()=>dirty()?'아직 안 올라간 기록이 있어요. 이 기기에는 남아요. 한 번 더 누르기':'한 번 더 누르면 로그아웃',async()=>{await push(true);cloud.leaving=true;try{if(cloud.api)await cloud.api.out();}catch(e){}lsDel('fc-uid');location.reload();});
   twice($('accDel'),()=>'계정에 저장된 기록이 영원히 지워져요. 한 번 더 누르기',async()=>{if(!cloud.api||!cloud.user)return accSay('인터넷에 연결한 뒤에 해 주세요.');cloud.hold=cloud.leaving=true;try{await cloud.api.wipe();lsDel('fc-s-'+UID);lsDel('fc-bak-'+UID);lsDel('fc-uid');location.reload();}catch(e){cloud.hold=cloud.leaving=false;accSay('지우지 못했어요. '+errText(e));}});}
-uiOn=true;
-if(FB&&(!UID||acc.lost))loginView(acc.lost?'계정에서 기록을 가져오는 중…':'');else if(save.name)goHome();else foundView();
+uiOn=true;home();
+if(FB&&(!UID||acc.lost))loginView(acc.lost?'계정에서 기록을 가져오는 중…':'');else if(save.name)goHome();else{foundView();show('found');}
 startAcc();
 // 경기 종료 화면 광고: 그 화면이 처음 보일 때 한 번만 부른다
 new MutationObserver((_,ob)=>{if($('end').hidden||!/\.github\.io$/.test(location.hostname))return;ob.disconnect();
