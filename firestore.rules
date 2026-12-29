@@ -1,0 +1,26 @@
+rules_version = '2';
+// 자기 기록만 읽고 쓸 수 있고, 뛴 경기 수와 시간에 비해 말이 안 되는 기록은 받지 않는다 (index.html의 sane과 같은 기준)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function fits(d) {
+        return d.keys().hasOnly(['rev', 'n', 'worth', 'gold', 'div', 'mig', 'd', 'at'])
+          && d.keys().hasAll(['rev', 'n', 'worth', 'gold', 'div', 'mig', 'd', 'at'])
+          && d.rev is int && d.n is int && d.worth is int && d.gold is int && d.div is int && d.mig is bool
+          && d.d is string && d.d.size() < 400000 && d.at == request.time
+          && d.n >= 0 && d.n <= 20000 && d.gold >= 0 && d.gold <= d.worth
+          && d.worth <= 40000 + d.n * 8000
+          && d.div >= 0 && d.div <= 9 && d.div * 12 <= 12 + d.n;
+      }
+      allow get, delete: if mine();
+      allow create: if mine() && fits(request.resource.data) && request.resource.data.rev == 1
+        && request.resource.data.n <= (request.resource.data.mig ? 3000 : 30);
+      allow update: if mine() && fits(request.resource.data)
+        && request.resource.data.rev == resource.data.rev + 1
+        && request.resource.data.n >= resource.data.n
+        && (request.resource.data.n - resource.data.n) * 10 <= 60 + (request.time.toMillis() - resource.data.at.toMillis()) / 1000
+        && (request.resource.data.mig || !resource.data.mig);
+    }
+  }
+}
