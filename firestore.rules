@@ -46,5 +46,26 @@ service cloud.firestore {
         && (strike(request.resource.data, resource.data)
           || same(request.resource.data, resource.data) && fits(request.resource.data) && next(request.resource.data, resource.data));
     }
+
+    // ===== 전광판 글 신고 =====
+    // reports: 잠근 신고(v)만 쌓인다. 푸는 열쇠는 주인 컴퓨터에만 있고, 신고한 사람의 계정은 적히지 않는다
+    // reportAt/{계정}: 5분에 한 번만 신고할 수 있게 하는 시각
+    match /reports/{rid} {
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if request.auth != null && rid.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['v', 'at']) && request.resource.data.keys().hasAll(['v', 'at'])
+        && request.resource.data.v is string && request.resource.data.v.size() >= 400 && request.resource.data.v.size() <= 1600
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/saves/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/reportAt/$(request.auth.uid)).data.id == rid
+        && getAfter(/databases/$(database)/documents/reportAt/$(request.auth.uid)).data.at == request.time;
+    }
+    match /reportAt/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'at']) && request.resource.data.id is string && request.resource.data.id.size() == 20
+        && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(5, 'm'));
+      allow delete: if request.auth != null && request.auth.uid == uid && request.time > resource.data.at + duration.value(5, 'm');
+    }
   }
 }

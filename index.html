@@ -1543,7 +1543,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.12.1';
+const VERSION='4.13.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2700,7 +2700,8 @@ async function loadApi(){if(cloud.api)return cloud.api;const u='https://www.gsta
   const app=a.initializeApp(FB),au=b.getAuth(app),db=f.getFirestore(app),ref=uid=>f.doc(db,'saves',uid);au.languageCode='ko';
   return cloud.api={watch:cb=>b.onAuthStateChanged(au,cb),google:()=>{const p=new b.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return b.signInWithPopup(au,p);},tester:(i,p)=>b.signInWithEmailAndPassword(au,i,p),out:()=>b.signOut(au),
     get:async uid=>{const s=await f.getDoc(ref(uid));return s.exists()?s.data():null;},put:(uid,o)=>f.setDoc(ref(uid),{...o,...(o.t0===0?{t0:f.serverTimestamp()}:{}),at:f.serverTimestamp()},{merge:true}),
-    strike:(uid,k)=>f.updateDoc(ref(uid),{strikes:k,ban:k>=STRIKES}),wipe:async()=>{const u=au.currentUser;if(u.providerData.some(x=>x.providerId==='google.com'))await b.reauthenticateWithPopup(u,new b.GoogleAuthProvider());await f.deleteDoc(ref(u.uid));await b.deleteUser(u);}};}
+    strike:(uid,k)=>f.updateDoc(ref(uid),{strikes:k,ban:k>=STRIKES}),wipe:async()=>{const u=au.currentUser;if(u.providerData.some(x=>x.providerId==='google.com'))await b.reauthenticateWithPopup(u,new b.GoogleAuthProvider());await f.deleteDoc(ref(u.uid));try{await f.deleteDoc(f.doc(db,'reportAt',u.uid));}catch(e){}await b.deleteUser(u);},
+    report:v=>{const w=f.writeBatch(db),r=f.doc(f.collection(db,'reports')),at=f.serverTimestamp();w.set(r,{v,at});w.set(f.doc(db,'reportAt',au.currentUser.uid),{id:r.id,at});return w.commit();}};}
 const packDoc=(s,rev,mig)=>({rev,name:tidy(s.name).slice(0,30),n:lifeN(s),worth:worth(s),gold:s.gold,div:s.div||0,mig:!!mig,d:JSON.stringify(s),r:power(s),...(cloud.srv?cloud.srv.t0?{}:{t0:cloud.srv.at,b:cloud.srv.n}:{t0:0,b:lifeN(s)})});
 const openDoc=o=>{try{const s=JSON.parse(o.d);return s&&s.lv&&s.gold===o.gold&&(s.div||0)===o.div&&lifeN(s)===o.n&&worth(s)===o.worth?s:null;}catch(e){return null;}};
 const errText=e=>{const c=String(e&&e.code||'');return /popup-closed|cancelled-popup/.test(c)?'로그인 창이 닫혔어요. 다시 눌러 주세요.':/popup-blocked/.test(c)?'브라우저가 로그인 창을 막았어요. 팝업을 허용하고 다시 눌러 주세요.':/network|unavailable/.test(c)||!navigator.onLine?'인터넷에 연결되지 않았어요.':/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'아이디나 비밀번호가 맞지 않아요.':/too-many/.test(c)?'너무 여러 번 틀렸어요. 잠시 뒤에 다시 해 주세요.':/admin|org_internal|access_denied|operation-not-allowed/.test(c)?'이 계정으로는 로그인할 수 없어요. 다른 계정으로 해 보세요.':'로그인하지 못했어요. 잠시 뒤에 다시 해 주세요.';};
@@ -3226,10 +3227,19 @@ function fvHud(){$('fvG').textContent=`${fq.goals}골 · 공격 ${Math.min(3,fq.
 const evViewFp=evView;evView=()=>{evViewFp();const n=fvLeft(),r=save.fp1||{g:0,b:0};$('event').insertAdjacentHTML('beforeend',`<section class="t evc"><p class="gold">1인칭 이벤트</p><h1>1인칭 도전</h1><p>내 선수의 눈으로 직접 달려요. 수비를 제치고 골을 넣으세요!<br>공격은 3번이고, 골마다 <b class="gold">아이템 상자 1개</b>를 받아요.</p><button data-fpgo ${n?'':'disabled'}>${n?`시작하기 (오늘 ${n}번 남음)`:'오늘 도전을 다 했어요'}</button><p class="dim" id="evFp">지금까지 ${r.g}골 · 한 번에 최고 ${r.b}골. 중간에 그만둬도 한 번으로 세요.</p></section>`);};
 $('event').addEventListener('click',e=>{const b=e.target.closest('[data-fpgo]');if(!b)return;e.stopImmediatePropagation();if(!b.disabled)fvOpen();},true);
 // ===== 온라인 상대의 전광판 글: 언제든 숨길 수 있다 =====
-{const d=document.createElement('div');d.id='btF';d.hidden=true;d.innerHTML='<span></span><button type="button">상대 글 숨기기</button>';document.body.append(d);
+{const d=document.createElement('div');d.id='btF';d.hidden=true;d.innerHTML='<span></span><button type="button">상대 글 숨기기</button><button type="button" id="btR">신고</button>';document.body.append(d);$('btR').onclick=e=>{e.currentTarget.blur();btReport();};
   d.querySelector('button').onclick=e=>{net.btH=!net.btH;btBar();e.currentTarget.blur();};
   $('btx').onclick=()=>{save.btx=save.btx?0:1;store();groundView();};}
-function btBar(){const d=$('btF'),on=!!(net.role&&net.started&&two&&!save.btx&&net.btF&&net.btF.length&&(sdNow().b||0)>0);d.hidden=!on;if(!on)return;d.querySelector('span').textContent=net.btH?'상대 전광판 글을 숨겼어요':'상대 전광판: '+net.btF.join(' · ');d.querySelector('button').textContent=net.btH?'다시 보기':'상대 글 숨기기';}
+function btBar(){const d=$('btF'),on=!!(net.role&&net.started&&two&&!save.btx&&net.btF&&net.btF.length&&(sdNow().b||0)>0);d.hidden=!on;if(!on)return;d.querySelector('span').textContent=net.btH?'상대 전광판 글을 숨겼어요':'상대 전광판: '+net.btF.join(' · ');d.querySelector('button').textContent=net.btH?'다시 보기':'상대 글 숨기기';const r=$('btR');r.textContent=['신고','한 번 더 누르면 신고','보내는 중…','신고했어요'][net.btS||0];r.disabled=net.btS>1;}
+// 신고: 상대 팀 이름과 전광판 글을 잠가서 보낸다. 푸는 열쇠는 주인 컴퓨터에만 있다
+var RPK='2BBmVGz5tARpng06_yjmGjag3-AVC8xI_IhZOhhbC8CFmrk37pMoFooBe7koqTQFmXYx7Xmm2RVq21i4N24zUxIdHnJ0ul4pFfAMtk31nlOBTVZ4fAyFio6mBDKmtH0yNPcxVJCdtDjQcTKIjQJiBLQhB_vPScd5MWCleQlR35JYnaWv6RKT_TjRuHq9zzLpmlB2BBmgnchKwQfH5EJpSA3DRKsnSVVMPaPw2QY1aL_ocXBSktE-yKoXoDcaJhA2SZ11K16ZnkPRmF4dejLWkySyWggMjvqzMRpVB-eQB-rEgVWQ0mxU2u0W0-TUG3yv0U-pn7F2bhVRFodLytHpPQ';
+async function rpSeal(o){const C=crypto.subtle,b=x=>btoa(String.fromCharCode(...new Uint8Array(x))),iv=crypto.getRandomValues(new Uint8Array(12)),k=await C.generateKey({name:'AES-GCM',length:256},true,['encrypt']),
+    p=await C.importKey('jwk',{kty:'RSA',e:'AQAB',n:RPK,alg:'RSA-OAEP-256',ext:true},{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  return [b(await C.encrypt({name:'RSA-OAEP'},p,await C.exportKey('raw',k))),b(iv),b(await C.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))))].join('.');}
+async function btReport(){if(net.btS>1)return;if(!net.btS){net.btS=1;btBar();clearTimeout(net.btT);net.btT=setTimeout(()=>{if(net.btS===1){net.btS=0;btBar();}},4000);return;}
+  if(!cloud.api||!cloud.user){net.btS=0;btBar();tipMsg('인터넷에 연결하고 로그인해야 신고할 수 있어요.',5000);return;}
+  net.btS=2;btBar();try{await cloud.api.report(await rpSeal({foe:String(net.role==='host'?net.guest:$('myName').textContent).slice(0,12),bt:net.btF.slice(0,3),by:String(net.role==='host'?save.name:$('foeName').textContent).slice(0,12)}));net.btS=3;net.btH=true;tipMsg('신고했어요. 상대 글도 숨겼어요.',5000);}
+  catch(e){net.btS=0;tipMsg(/permission/.test(String(e&&e.code))?'신고는 5분에 한 번만 할 수 있어요.':'신고하지 못했어요. 잠시 뒤에 다시 해 주세요.',5000);}btBar();}
 setInterval(()=>{if(net.role||!$('btF').hidden)btBar();},700);
 /*@close*/})();/*close@*/
 </script>
