@@ -6,6 +6,6 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promi
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('dongne-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url),lib=r.url.startsWith(SDK);if(u.origin!==location.origin&&!lib&&!/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;
-  const net=()=>fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy));}return res;});
+  const net=()=>fetch(r.mode==='navigate'?new Request(r.url,{cache:'no-cache'}):r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy));}return res;});
   if(lib){e.respondWith(caches.match(r.url).then(m=>m||net()));return;} // 버전이 주소에 있어 바뀌지 않는다
   e.respondWith(net().catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./'):Response.error()))));});
