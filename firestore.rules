@@ -67,5 +67,113 @@ service cloud.firestore {
         && (resource == null || request.time > resource.data.at + duration.value(5, 'm'));
       allow delete: if request.auth != null && request.auth.uid == uid && request.time > resource.data.at + duration.value(5, 'm');
     }
+
+    // ===== 클럽 =====
+    // clubs/{초대 코드}: 코드를 아는 사람만 연다(목록은 못 본다). m 멤버(n 이름, f 팬, j 들어온 때), fans 팬 합계
+    //   lg 리그(u 참가자, n 이름), r 결과("0-3": [2, 1]), rm 열린 방, last 이번에 바꾼 칸
+    function signed() { return request.auth != null; }
+    function club(c) { return /databases/$(database)/documents/clubs/$(c); }
+    function belong(u) { return /databases/$(database)/documents/clubOf/$(u); }
+    match /clubs/{cid} {
+      function me() { return request.auth.uid; }
+      function shape(d) {
+        return d.keys().hasOnly(['name', 'c', 'owner', 'm', 'fans', 'lg', 'r', 'rm', 'last', 'at'])
+          && d.keys().hasAll(['name', 'c', 'owner', 'm', 'fans', 'lg', 'r', 'rm', 'last', 'at'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 12 && d.c is int && d.c >= 0 && d.c <= 7
+          && d.m is map && d.m.size() >= 1 && d.m.size() <= 8 && d.owner in d.m
+          && d.fans is int && d.fans >= 0 && d.r is map && d.rm is map && d.last is string && d.last.size() <= 128 && d.at == request.time;
+      }
+      // 내 줄: 팬은 계정에 저장된 경기 수에 맞는 만큼만
+      function row(d) {
+        let s = get(/databases/$(database)/documents/saves/$(request.auth.uid)).data;
+        return d.m[me()].keys().hasOnly(['n', 'f', 'j']) && d.m[me()].n is string && d.m[me()].n.size() <= 30
+          && d.m[me()].f is int && d.m[me()].f >= 0 && d.m[me()].f <= 500 + s.n * 80 && !('ban' in s && s.ban == true);
+      }
+      function ch(d, o, l) { return d.diff(o).affectedKeys().hasOnly(l); }
+      function one(d, o, u) { return d.m.diff(o.m).affectedKeys().hasOnly([u]); }
+      function joins(d, o) {
+        return !(me() in o.m) && me() in d.m && ch(d, o, ['m', 'fans', 'at']) && one(d, o, me()) && row(d)
+          && d.m[me()].j == request.time && d.fans == o.fans + d.m[me()].f && getAfter(belong(me())).data.cid == cid;
+      }
+      function renews(d, o) {
+        return me() in o.m && me() in d.m && ch(d, o, ['m', 'fans', 'at']) && one(d, o, me()) && row(d)
+          && d.m[me()].j == o.m[me()].j && d.fans == o.fans - o.m[me()].f + d.m[me()].f;
+      }
+      function leaves(d, o) {
+        return me() in o.m && !(me() in d.m) && ch(d, o, ['m', 'fans', 'owner', 'at']) && one(d, o, me())
+          && d.fans == o.fans - o.m[me()].f && (o.owner == me() || d.owner == o.owner);
+      }
+      function kicks(d, o) {
+        return o.owner == me() && d.last != me() && d.last in o.m && !(d.last in d.m)
+          && ch(d, o, ['m', 'fans', 'last', 'at']) && one(d, o, d.last) && d.fans == o.fans - o.m[d.last].f;
+      }
+      function starts(d, o) {
+        return o.owner == me() && ch(d, o, ['lg', 'r', 'rm', 'last', 'at']) && d.r.size() == 0 && d.rm.size() == 0
+          && d.lg.keys().hasOnly(['id', 'u', 'n', 'at']) && d.lg.id == (o.lg == null ? 1 : o.lg.id + 1) && d.lg.at == request.time
+          && d.lg.u is list && d.lg.u.size() >= 2 && d.lg.u.size() <= 8 && d.lg.u.toSet().size() == d.lg.u.size() && o.m.keys().hasAll(d.lg.u)
+          && d.lg.n is list && d.lg.n.size() == d.lg.u.size() && d.lg.n.join('').size() <= 240;
+      }
+      // 이번 리그에서 내가 뛰는 경기 칸인지
+      function mine(d, o) {
+        return me() in o.m && o.lg != null && d.last.matches('^[0-7]-[0-7]$')
+          && int(d.last.split('-')[0]) < int(d.last.split('-')[1]) && int(d.last.split('-')[1]) < o.lg.u.size()
+          && (o.lg.u[int(d.last.split('-')[0])] == me() || o.lg.u[int(d.last.split('-')[1])] == me());
+      }
+      function rooms(d, o) {
+        return ch(d, o, ['rm', 'last', 'at']) && mine(d, o) && !(d.last in o.r) && d.rm.diff(o.rm).affectedKeys().hasOnly([d.last])
+          && (!(d.last in d.rm) || d.rm[d.last].keys().hasOnly(['c', 'by', 'at']) && d.rm[d.last].c.matches('^[A-Z0-9]{10}$')
+            && d.rm[d.last].by == me() && d.rm[d.last].at == request.time);
+      }
+      function results(d, o) {
+        return ch(d, o, ['r', 'rm', 'last', 'at']) && mine(d, o) && !(d.last in o.r) && !(d.last in d.rm)
+          && d.r.diff(o.r).affectedKeys().hasOnly([d.last]) && d.rm.diff(o.rm).affectedKeys().hasOnly([d.last])
+          && d.r[d.last] is list && d.r[d.last].size() == 2 && d.r[d.last][0] is int && d.r[d.last][1] is int
+          && d.r[d.last][0] >= 0 && d.r[d.last][0] <= 99 && d.r[d.last][1] >= 0 && d.r[d.last][1] <= 99;
+      }
+      function undoes(d, o) {
+        return o.owner == me() && ch(d, o, ['r', 'last', 'at']) && d.last in o.r && !(d.last in d.r)
+          && d.r.diff(o.r).affectedKeys().hasOnly([d.last]);
+      }
+      function born(d) {
+        return cid.matches('^[A-Z0-9]{8}$') && d.owner == me() && d.m.keys().hasOnly([me()]) && row(d) && d.m[me()].j == request.time
+          && d.fans == d.m[me()].f && d.lg == null && d.r.size() == 0 && d.rm.size() == 0 && d.last == ''
+          && getAfter(belong(me())).data.cid == cid;
+      }
+      allow get: if signed();
+      allow create: if signed() && shape(request.resource.data) && born(request.resource.data);
+      allow update: if signed() && shape(request.resource.data)
+        && (renews(request.resource.data, resource.data) || joins(request.resource.data, resource.data)
+          || leaves(request.resource.data, resource.data) || kicks(request.resource.data, resource.data)
+          || starts(request.resource.data, resource.data) || rooms(request.resource.data, resource.data)
+          || results(request.resource.data, resource.data) || undoes(request.resource.data, resource.data));
+      allow delete: if signed() && resource.data.m.size() == 1 && me() in resource.data.m;
+    }
+    // 한 사람은 클럽 하나에만. 지금 클럽에서 빠져야 다른 클럽으로 옮길 수 있다
+    match /clubOf/{uid} {
+      function self() { return request.auth != null && request.auth.uid == uid; }
+      function into() { return request.resource.data.keys().hasOnly(['cid']) && uid in getAfter(club(request.resource.data.cid)).data.m; }
+      function out() { return !existsAfter(club(resource.data.cid)) || !(uid in getAfter(club(resource.data.cid)).data.m); }
+      allow get: if self();
+      allow create: if self() && into();
+      allow update: if self() && into() && (request.resource.data.cid == resource.data.cid || out());
+      allow delete: if self() && out();
+    }
+    // 이번 주 클럽 순위. 월요일 0시(한국)에 다음 주로 넘어가고 지난주 것은 아무도 못 고친다
+    // 문서 이름은 초대 코드의 해시라서 순위를 봐도 코드를 알 수 없다
+    match /weeks/{w}/clubs/{id} {
+      function now() { return w == string(int((request.time.toMillis() - 313200000) / 604800000)); }
+      function hashOf(c) { return id == hashing.sha256(c).toHexString().lower(); }
+      function was() { return exists(belong(request.auth.uid)) && hashOf(get(belong(request.auth.uid)).data.cid); }
+      function will() { return existsAfter(belong(request.auth.uid)) && hashOf(getAfter(belong(request.auth.uid)).data.cid); }
+      function same(c) {
+        let d = request.resource.data; let k = getAfter(club(c)).data;
+        return d.keys().hasOnly(['name', 'c', 'fans', 'cnt']) && d.name == k.name && d.c == k.c && d.fans == k.fans && d.cnt == k.m.size();
+      }
+      allow get: if signed();
+      allow list: if signed() && request.query.limit <= 10;
+      allow create, update: if signed() && now()
+        && (will() && same(getAfter(belong(request.auth.uid)).data.cid) || was() && same(get(belong(request.auth.uid)).data.cid));
+      allow delete: if signed() && now() && was() && !existsAfter(club(get(belong(request.auth.uid)).data.cid));
+    }
   }
 }
