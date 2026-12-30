@@ -175,7 +175,7 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 <div class="screen" id="club" data-v="squad" hidden><div class="gold" id="gold2"></div><button id="clubClose">처음 화면으로</button>
 <section class="t sq" id="setT"><label>포메이션 <select id="fm"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select></label><label>전술 <select id="tac"><option value="2">아주 공격적</option><option value="1">조금 공격적</option><option value="0" selected>공수 균형</option><option value="-1">조금 수비적</option><option value="-2">아주 수비적</option></select></label><label>감독 <select id="coach"><option value="0">김불꽃 감독</option><option value="1">박여우 감독</option><option value="2">이바위 감독</option></select></label><label>대회 <select id="mode"></select></label><div id="kitSlot"></div><label>세레머니 <select id="celeSel"></select></label></section>
-<div class="sq xi"><section class="t"><h2>선발</h2><p>선수 카드를 누르면 정보를 보고 업그레이드할 수 있어요. 끌어서 다른 선수에게 겹쳐 놓으면 자리를 바꾸고, 빈 곳에 놓으면 그 자리에 서요. 다른 포지션에 서면 능력치가 10 깎여요 (CB와 LB·RB끼리는 3).</p><div id="rboard"></div></section><section class="t"><h2>1군과 2군</h2><p>누르면 선수 정보와 업그레이드가 나와요. 꾹 눌러 끌면 경기장이나 다른 상자로 옮길 수 있어요.</p><div id="tiers"></div></section></div><div class="sq"><div id="sqAd" class="adB"></div></div><section class="t sq"><h2>체력 회복</h2><div class="row" id="build"></div></section><section class="t sq hq"><h2>우리 팀 경기장</h2><p>경기장, 헬스장, 트레이닝장이 하는 일이 서로 달라요. 키울수록 그림도 커져요.</p><canvas id="hqCv" width="1240" height="440" aria-label="하늘에서 본 우리 팀 훈련장"></canvas><div id="hqs"></div></section>
+<div class="sq xi"><section class="t"><h2>선발</h2><p>선수 카드를 누르면 정보를 보고 업그레이드할 수 있어요. 끌어서 다른 선수에게 겹쳐 놓으면 자리를 바꾸고, 빈 곳에 놓으면 그 자리에 서요. 다른 포지션에 서면 능력치가 10 깎여요 (CB와 LB·RB끼리는 3).</p><div id="rboard"></div></section><section class="t"><h2>1군과 2군</h2><p>누르면 선수 정보와 업그레이드가 나와요. 꾹 눌러 끌면 경기장이나 다른 상자로 옮길 수 있어요.</p><div id="tiers"></div></section></div><div class="sq"><div id="sqAd" class="adB"></div></div><section class="t sq"><h2>체력 회복</h2><div class="row" id="build"></div></section><section class="t sq hq"><h2>우리 팀 경기장</h2><p>경기장, 헬스장, 트레이닝장이 하는 일이 서로 달라요. 키울수록 그림도 커져요.</p><canvas id="hqCv" width="1240" height="600" aria-label="하늘에서 본 우리 팀 훈련장"></canvas><div id="hqs"></div></section>
 <div class="mk"><section class="t"><h2>상자 열기</h2><div class="row" id="chests"></div><div class="row" id="loot" aria-live="polite"></div></section><div id="mkAd" class="adB"></div><div id="extra"></div></div></div>
 <div class="screen" id="story" hidden></div>
 <div class="screen" id="brk" hidden></div><div class="screen" id="login" hidden></div><div class="screen" id="plr" hidden></div><div class="screen" id="maker" hidden></div>
@@ -409,11 +409,17 @@ function tapSprint(t){const p=sel[t],pad=t?stick2:stick,now=performance.now(),tw
 function knockOn(t,dx,dy){const p=sel[t];if(menu||!running||cele||dead||fp||foul||pause>0||!p||ball.o!==p||p.skill>0)return;const m=Math.hypot(dx,dy)||1;p.fx=dx/m;p.fy=dy/m;charge[t]=null;kick(p,p.fx,p.fy,290);p.cd=.3;sel[t]=p;switchLock[t]=1.2;say('치고 달리기!',p.x,p.y);}
 // 공 없는 공격수: 수비수에게서 멀고 패스 길이 열린 곳을 골라 뛰고, 좋은 자리면 손을 들어 공을 달라고 한다.
 // 오프사이드가 되지 않게 상대 마지막 수비수보다 앞으로는 가지 않는다
-function openRun(p,h,dt){p.goT=(p.goT||0)-dt;if(p.go&&p.goT>0)return p.go;p.goT=.45+Math.random()*.3;
-  const dir=p.t?-1:1,line=Math.min(offLine(p.t)-10,dir>0?W-45:-45),foes=P.filter(q=>q.t!==p.t),pals=P.filter(q=>q.t===p.t&&q!==p&&!q.k),x0=dir*p.x;let best=null;
-  for(const dx of [-50,0,45,95,150])for(const dy of [-130,-65,0,65,130]){const X=dir*Math.min(line,x0+dx),Y=Math.max(35,Math.min(H-35,h[1]+dy)),near=Math.min(...foes.map(q=>Math.hypot(q.x-X,q.y-Y))),bx=X-ball.x,by=Y-ball.y,L=bx*bx+by*by||1,
+// 침투: 수비 라인 조금 뒤에서 기다리다가 수비수 사이로 빠르게 달려 들어가고(dash), 공이 안 오면 물러났다가(rest) 다시 들어간다
+function openRun(p,h,dt){const dir=p.t?-1:1,line=Math.min(offLine(p.t)-10,dir>0?W-45:-45),foes=P.filter(q=>q.t!==p.t),pals=P.filter(q=>q.t===p.t&&q!==p&&!q.k),x0=dir*p.x;
+  if(p.dash>0){p.dash-=dt;if(line-x0>6&&p.dash>0){p.ask=Math.max(p.ask||0,.3);return {x:dir*line,y:p.dashY,sp:1.16};}p.dash=0;p.rest=1.3+Math.random()*1.2;p.go=null;}
+  if(p.rest>0){p.rest-=dt;return {x:dir*(line-85),y:p.y+(h[1]-p.y)*.35,sp:1.05};}
+  if(line-x0>30&&dir*ball.x>line-470&&Math.hypot(p.x-ball.x,p.y-ball.y)<460&&!pals.some(q=>q.dash>0)&&Math.random()<dt*(line-x0>50?.75:.35)){
+    const gap=Y=>Math.min(...foes.filter(q=>!q.k&&dir*q.x>x0-20).map(q=>Math.abs(q.y-Y)),90)-Math.abs(Y-p.y)*.25-(pals.some(q=>q.dash>0&&Math.abs(q.dashY-Y)<90)?60:0)-Math.abs(Y-280)*.06;
+    p.dashY=[-110,-70,-35,0,35,70,110].map(d=>Math.max(40,Math.min(H-40,p.y+d))).sort((a,b)=>gap(b)-gap(a))[0];p.dash=2.6;p.ask=1;return {x:dir*line,y:p.dashY,sp:1.16};}
+  p.goT=(p.goT||0)-dt;if(p.go&&p.goT>0)return p.go;p.goT=.45+Math.random()*.3;let best=null;
+  for(const dx of [-50,0,45,95,150])for(const dy of [-130,-65,0,65,130]){const X=dir*Math.min(line-32,x0+dx),Y=Math.max(35,Math.min(H-35,h[1]+dy)),near=Math.min(...foes.map(q=>Math.hypot(q.x-X,q.y-Y))),bx=X-ball.x,by=Y-ball.y,L=bx*bx+by*by||1,
       lane=Math.min(...foes.map(q=>{const u=Math.max(0,Math.min(1,((q.x-ball.x)*bx+(q.y-ball.y)*by)/L));return u<.08?99:Math.hypot(q.x-ball.x-u*bx,q.y-ball.y-u*by);})),D=Math.sqrt(L),
-      v=Math.min(120,near)+Math.min(45,lane)*1.4+(dir*X-x0)*.35-Math.abs(dy)*.2-Math.max(0,D-330)*.4-Math.max(0,110-D)*.6-Math.hypot(X-p.x,Y-p.y)*.12-(pals.some(q=>Math.hypot(q.x-X,q.y-Y)<75)?45:0);
+      v=Math.min(120,near)+Math.min(45,lane)*1.4+(dir*X-x0)*.8-Math.abs(dy)*.2-Math.max(0,D-330)*.4-Math.max(0,110-D)*.6-Math.hypot(X-p.x,Y-p.y)*.12-(pals.some(q=>Math.hypot(q.x-X,q.y-Y)<75)?45:0);
     if(!best||v>best.v)best={v,x:X,y:Y,near,lane,D};}
   p.go=best;if(best.near>50&&best.lane>20&&best.D<430&&dir*best.x>dir*ball.x-30&&P.filter(q=>q!==p&&q.t===p.t&&q.ask>0).length<2)p.ask=1.3;return best;}
 function moves(dt){
@@ -433,7 +439,7 @@ function release(t){if(charge[t]===null)return;const q=charge[t];charge[t]=null;
   shotType=0;const dir=t?-1:1,through=passType<0,lob=passType===1,driven=passType===2,give=held(t,'KeyQ');
   const val=m=>{const dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)||1,open=Math.min(120,...P.filter(o=>o.t!==t).map(o=>Math.hypot(o.x-m.x,o.y-m.y)));return (dx*p.fx+dy*p.fy)/d*300-d*.4+open+(through?dx*dir:0)+(runOf(m)?160:m.ask>0?70:0);};
   const m=P.filter(m=>m.t===t&&m!==p&&!m.k).sort((a,b)=>val(b)-val(a))[0];
-  const x=Math.max(40,Math.min(W-40,m.x+dir*(through?120:lob?35:0))),y=m.y+(Math.random()-.5)*Math.max(0,45+(55-stat(p,2))*1.6),d=Math.hypot(x-p.x,y-p.y);
+  const x=Math.max(40,Math.min(W-40,m.x+dir*(through?120:m.dash>0?45:lob?35:0))),y=m.y+(Math.random()-.5)*Math.max(0,45+(55-stat(p,2))*1.6),d=Math.hypot(x-p.x,y-p.y);
   kick(p,x-p.x,y-p.y,lob?d*1.55*(.8+q*.45):through?Math.max(300,d*1.25)*(.85+q*.4):driven?480+q*420:260+q*500);
   if(lob)ball.vz=200;if(driven)say('드리븐 패스!',p.x,p.y);if(give){sendRun(p,3);say('2대1!',p.x,p.y);}runner={p:m,x,y,w:1.8};sel[t]=m;keepPad[t]={dx:padOf(t).dx,dy:padOf(t).dy};}
 const flight=q=>[180+q*(msg==='스로인'?340:560),[30,170,290][loft]];
@@ -531,16 +537,20 @@ function update(dt){
       else move(p,dx,dy,ball.o===p?170:215,dt);
     }else{
       const ai=p.t===1&&!two,v=ai?lv().v:185,o=ball.o;
-      if(o&&o.t!==p.t&&(p===sel[p.t]||p===chase)&&Math.hypot(p.x-ball.x,p.y-ball.y)<50&&Math.random()<dt*(ai?lv().tk:.5*Math.max(.6,1+(stat(p,3)-55)*.02))*(o.shield?.25:1)){const dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy)||1;p.fx=dx/d;p.fy=dy/d;tackle(p);}
+      if(o&&o.t!==p.t&&(p===sel[p.t]||p===chase)&&Math.hypot(p.x-ball.x,p.y-ball.y)<50&&Math.random()<dt*(ai?lv().tk*1.4:.5*Math.max(.6,1+(stat(p,3)-55)*.02))*(o.shield?.25:1)){const dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy)||1;p.fx=dx/d;p.fy=dy/d;tackle(p);}
       if(o===p){
         const gx=p.t?0:W,near=P.some(q=>q.t!==p.t&&Math.hypot(q.x-p.x,q.y-p.y)<50);
         to(p,gx,280+(p.i===1?-60:60),v,dt);
         if(Math.abs(gx-p.x)<(ai?lv().far:250))kick(p,gx-p.x,(ai?280-lv().err+Math.random()*lv().err*2:280+(Math.random()-.5)*Math.max(24,80-(stat(p,1)-55)))-p.y,ai?lv().pow:600);
         else if(near&&Math.random()<dt*1.5)keeperKick(p);
-      }else if(ai&&o&&o.t===0&&p===sel[1])to(p,ball.x,ball.y,v*(Math.hypot(p.x-ball.x,p.y-ball.y)>110?.78:.62),dt);
+      }else if(ai&&o&&o.t===0&&p===sel[1])to(p,ball.x,ball.y,v*(Math.hypot(p.x-ball.x,p.y-ball.y)>110?.88:.7),dt);
       else if(p===sel[p.t]||p===chase&&(!o||o.t!==p.t))to(p,ball.x,ball.y,v,dt);
       else{const h=FM[p.t===0?$('fm').value:'4-3-3'][p.i-1],push=o&&o.t===p.t?(ball.x-450)*.6+dir*(80+(h[0]<250?25:0)+tac[p.t]*65):(ball.x-450)*.5+dir*(35+(h[0]<250?50:0)+tac[p.t]*65),go=o&&!o.k&&o.t===p.t&&human_(p.t)&&h[0]>=300&&openRun(p,h,dt);
-        if(go){to(p,go.x,go.y,v*1.05,dt);continue;}
+        if(go){to(p,go.x,go.y,v*(go.sp||1.05),dt);continue;}
+        // 우리 편 패스가 굴러가는 동안에는 물러나지 않고 골대 쪽으로 계속 달린다
+        if(!o&&runner&&ball.last===p.t&&human_(p.t)&&h[0]>=300&&!(ball.off&&ball.off.includes(p))&&dir*ball.vx>60){to(p,dir*Math.min(dir>0?W-60:-60,Math.max(dir*p.x+90,dir*ball.x+40)),p.y+(280-p.y)*.12,v*.92,dt);continue;}
+        // 달려 들어오는 공격수에게는 가장 가까운 수비수 한 명이 골대 쪽에서 따라붙는다
+        if(o&&o.t!==p.t&&h[0]<250){const m=P.find(q=>q.t!==p.t&&q.dash>0&&dir*(q.x-p.x)>-60&&Math.hypot(q.x-p.x,q.y-p.y)<150);if(m&&!P.some(q=>q.t===p.t&&!q.k&&q!==p&&Math.hypot(q.x-m.x,q.y-m.y)<Math.hypot(p.x-m.x,p.y-m.y))){to(p,m.x-dir*20,m.y+(ball.y-m.y)*.08,v*1.08,dt);continue;}}
         const mate=o&&o.t===p.t,mark=mate&&P.find(q=>q.t!==p.t&&Math.hypot(q.x-p.x,q.y-p.y)<75),run=mate&&h[0]>300&&Math.sin(time*1.1+p.i*2)>.4?110:0;
         to(p,Math.max(40,Math.min(W-40,dir*Math.min(mate?offLine(p.t)-8:1e9,dir*(mate?(p.t?W-h[0]:h[0])+push+dir*run:holdLine((p.t?W-h[0]:h[0])+push,h[0],p.t))))),(mark?(p.y>mark.y?70:-70):0)+280+(h[1]-280)*(o&&o.t===p.t?1.25:.85)+(ball.y-280)*.2,v*.85,dt);}
     }
@@ -558,7 +568,7 @@ function update(dt){
       if(ball.thr===p||ball.two===p){const th=ball.thr===p;ball.thr=ball.two=null;say(th?'✖ 2터치 반칙: 던진 선수가 다시 잡았어요':'✖ 2터치 반칙: 찬 선수가 혼자 다시 찼어요',p.x,p.y);sound(2000,.4,'square');setPiece(1-p.t,p.x,p.y,'프리킥');return;}
       ball.thr=ball.two=null;
       if(p.k&&!ball.o&&ball.last!==p.t&&Math.hypot(ball.vx,ball.vy)>330){
-        if(Math.random()>=((!p.t||two)?Math.abs(ball.y-(ball.gy?ball.gy[p.t]:p.y))<LINED?linedRate:diveRate:saveRate)(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
+        if(Math.random()>=((!p.t||two)?Math.abs(ball.y-(ball.gy?ball.gy[p.t]:p.y))<LINED?linedRate:diveRate:v=>1-(1-saveRate(v))*.7)(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
         const speed=Math.hypot(ball.vx,ball.vy);if(Math.random()<catchRate(speed)){ball.spin=0;ball.o=p;ball.last=p.t;ball.free=.25;p.down=.35;sound(320,.15,'triangle');break;}
         const side=Math.sign(ball.y-p.y)||(Math.random()<.5?-1:1);
         ball.vx=(p.t?-1:1)*(60+Math.random()*180);ball.vy=side*(280+Math.random()*120);ball.spin=0;ball.last=p.t;ball.free=.18;p.cd=.9;p.down=.45;sound(220,.2,'square');break;
@@ -696,7 +706,7 @@ function draw(){
   cam.x+=(cl(bx,hw-60,W+60-hw)-cam.x)*.09;cam.y+=(cl(by,hh-150-(foul?0:Math.min(60,sdNow().stad*13)),H+130-hh)-cam.y)*.09;
   g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#173d28';g.fillRect(0,0,vw,vh);
   g.translate(vw/2,vh/2);g.scale(z,z);g.translate(-cam.x,-cam.y);
-  backdrop(z);offView();
+  backdrop(z);
   const seen=p=>{const [x,y]=pr(p.x,p.y);return Math.abs(x-cam.x)<hw+50&&y>cam.y-hh-30&&y<cam.y+hh+100;},items=P.filter(seen).map(p=>[p.y,()=>player(p)]).concat([0,1].map(t=>[H+30,()=>coach(t)])).concat([[ball.y+1,drawBall]]).sort((a,b)=>a[0]-b[0]);
   for(const i of items)i[1]();
   extras();
@@ -706,10 +716,6 @@ function draw(){
   radar();if(cele)goalFx();
   if(msg){g.setTransform(dpr,0,0,dpr,0,0);const mx=c.clientWidth/2,my=c.clientHeight*.3;g.font="40px 'Black Han Sans',sans-serif";g.textAlign='center';g.lineWidth=8;g.strokeStyle='#10291b';g.strokeText(msg,mx,my);g.fillStyle='#ffd84a';g.fillText(msg,mx,my);}
 }
-// 우리 팀이 공격할 때 오프사이드 선을 바닥에 긋고, 그 선을 넘은 우리 선수에게 깃발을 단다
-function offView(){if(!running||menu||cele||replay||dead||fp||foul||!ball||!ball.o||ball.o.t!==ME||ball.o.k)return;const dir=ME?-1:1,L=offLine(ME),x=dir*L;if(L<=dir*W/2+25)return;
-  g.save();g.setLineDash([10,9]);line(pr(x,0),pr(x,H),2,'#ffe25a88');g.setLineDash([]);const [a,b]=pr(x,H);g.font="700 11px 'Noto Sans KR',sans-serif";g.textAlign='center';g.fillStyle='#ffe25ac0';g.fillText('오프사이드 선',a,b+14);
-  g.font='17px sans-serif';for(const p of P)if(p.t===ME&&!p.k&&p!==ball.o&&p.x*dir>L+8){const [u,v]=pr(p.x,p.y);g.fillText('🚩',u,v-62*sc(p.y));}g.restore();}
 // ---- 확장: 이적시장·상자·미션·대회·연출 ----
 let intro=null,swap=null;
 function init(){save.own=save.own||[1,2,3,4,5,6,12,13,14,15,16,17].slice(0,6+(save.bench||0));for(const k of ['nm','goals'])save[k]=save[k]||{};save.boxes=save.boxes||0;save.gym=save.gym||0;save.bench=save.own.length-6;Object.assign(PN,save.nm);
@@ -1504,7 +1510,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.8.0';
+const VERSION='4.8.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -1973,15 +1979,17 @@ function sdMake(){const tm=save.team&&teamOf(save.team),k=tm&&KITC[tm[1]],h=[...
 function cleanSd(x){x=x||{};const o={};for(const k in SDK)o[k]=Math.max(0,Math.min(SDK[k][1],Math.floor(+x[k])||0));o.c=Array.isArray(x.c)&&x.c.length===2&&x.c.every(isCol)?x.c:['#2374e1','#ffffff'];return o;}
 const lum=v=>parseInt(v.slice(1,3),16)*.3+parseInt(v.slice(3,5),16)*.59+parseInt(v.slice(5,7),16)*.11,inkOn=(a,b)=>Math.abs(lum(a)-lum(b))>95?b:lum(a)<140?'#ffe25a':'#101828',sdText=()=>tidy(save.name||'우리 FC');
 // 위에서 내려다본 경기장
-function groundDraw(cv,G){const q=cv.getContext('2d'),m=g,w=cv.width,h=cv.height,[A,B]=G.c;g=q;g.setTransform(1,0,0,1,0,0);let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,poly=(l,c)=>{g.fillStyle=c;g.beginPath();l.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fill();};
+function groundDraw(cv,G,bare){const q=cv.getContext('2d'),m=g,w=cv.width,h=cv.height,[A,B]=G.c;g=q;g.setTransform(1,0,0,1,0,0);let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,poly=(l,c)=>{g.fillStyle=c;g.beginPath();l.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fill();};
+  let tree=()=>{};if(bare)g.clearRect(0,0,w,h);else{
   let F=g.createLinearGradient(0,0,0,h);F.addColorStop(0,'#7f9276');F.addColorStop(1,'#6d8463');g.fillStyle=F;g.fillRect(0,0,w,h);
   // 동네: 길, 건물, 주차장, 나무
   poly([[0,h*.13],[w,h*.02],[w,h*.075],[0,h*.19]],'#8d9197');poly([[0,h*.9],[w,h*.84],[w,h*.91],[0,h*.98]],'#8d9197');g.strokeStyle='#f3f3ee';g.lineWidth=2;g.setLineDash([16,14]);for(const [a,b] of [[.16,.048],[.94,.875]]){g.beginPath();g.moveTo(0,h*a);g.lineTo(w,h*b);g.stroke();}g.setLineDash([]);
   const house=(x,y,a,d,z,c)=>{poly([[x,y],[x+a,y],[x+a,y-z],[x,y-z]],tone(c,-.12));for(let j=8;j<z-4;j+=11)for(let i=6;i<a-6;i+=11){g.fillStyle='#24344880';g.fillRect(x+i,y-z+j,6,6);}poly([[x+a,y],[x+a+d,y-d*.6],[x+a+d,y-z-d*.6],[x+a,y-z]],tone(c,-.4));poly([[x,y-z],[x+a,y-z],[x+a+d,y-z-d*.6],[x+d,y-z-d*.6]],tone(c,.16));};
   for(let i=0;i<13;i++)house(i*w/12-34+rn()*14,h*(.125-i*.0085),46+rn()*20,20,22+rn()*36,['#c98f6b','#d9c3a0','#b86f55','#a9b0b8'][i%4]);
-  const tree=(x,y,r)=>{oval(x+r*.5,y+r*.35,r,r*.5,'#0003');oval(x,y-r*.5,r,r*.95,'#2f5d33');oval(x-r*.25,y-r*.8,r*.6,r*.5,'#4a8046');};
+  tree=(x,y,r)=>{oval(x+r*.5,y+r*.35,r,r*.5,'#0003');oval(x,y-r*.5,r,r*.95,'#2f5d33');oval(x-r*.25,y-r*.8,r*.6,r*.5,'#4a8046');};
   poly([[w*.8,h*.66],[w,h*.6],[w,h*.83],[w*.7,h*.86]],'#9a9ea3');for(let i=0;i<34;i++){const x=w*(.775+(i%9)*.026),y=h*(.7+(i/9|0)*.042-(i%9)*.006);if(rn()<.2)continue;g.fillStyle=['#d8dbe0','#b3282d','#27456f','#22262d','#e8e4d6'][i*7%5];g.beginPath();g.roundRect(x,y,17,9,3);g.fill();g.fillStyle='#1b2430a0';g.fillRect(x+5,y+1.5,7,6);}
   for(let i=0;i<46;i++)tree(rn()*w,h*(.2+rn()*.035),7+rn()*5);for(let i=0;i<30;i++)tree(rn()*w*.7,h*(.875+rn()*.02),8+rn()*6);for(let i=0;i<26;i++){const s=i%2;tree(s?w*(.95+rn()*.06):w*rn()*.05,h*(.28+rn()*.45),8+rn()*6);}
+  }
   // 그릇 모양 관중석
   const k=w/1100*[1.32,1.32,1.32,1.28,1.16,1.06][G.stad],cx=w/2,cy=h*(G.stad>3?.6:.565),pw=v=>Math.sign(v)*Math.abs(v)**.62,Pt=(r,t,z)=>[cx+(168+r)*pw(Math.cos(t))*k,cy+(110+r)*pw(Math.sin(t))*.6*k-z*.8*k],N=112,at_=i=>i/N*Math.PI*2;
   const T=[[14],[26],[36],[36,32],[36,32,30],[42,38,36]][G.stad],rise=.56,ring=t=>G.stad===0?Math.sin(t)<-.35:G.stad===1?Math.sin(t)<.35:true;let R=6,Z=3;const tiers=T.map((d,i)=>{const o={r0:R,z0:Z,r1:R+d,z1:Z+d*rise};R+=d+3;Z+=d*rise+7;return o;}),top=tiers[tiers.length-1],oR=top.r1+5,oZ=top.z1+3;
@@ -2566,26 +2574,27 @@ function hqDraw(cv){const m=g,w=cv.width,h=cv.height,gy=save.gym||0,tr=save.trai
   let G=g.createLinearGradient(0,0,0,h*.22);G.addColorStop(0,'#c9d9e6');G.addColorStop(1,'#a9bfae');g.fillStyle=G;g.fillRect(0,0,w,h*.22);G=g.createLinearGradient(0,h*.12,0,h);G.addColorStop(0,'#6f8b62');G.addColorStop(1,'#4c7a45');g.fillStyle=G;g.fillRect(0,h*.13,w,h);
   for(let i=0;i<260;i++){const y=h*(.12+rn()*.13);tree(rn()*w,y,4+(y/h-.1)*26);}
   const pitch=(q,n,lines)=>{for(let i=0;i<n;i++)poly([at(q,i/n,0),at(q,(i+1)/n,0),at(q,(i+1)/n,1),at(q,i/n,1)],i%2?'#3f9a48':'#358a3f');if(!lines)return;g.strokeStyle='#ffffffd0';g.lineWidth=2;const ln=l=>{g.beginPath();l.forEach(([u,v],i)=>{const p=at(q,u,v);g[i?'lineTo':'moveTo'](p[0]*w,p[1]*h);});g.stroke();};ln([[.03,.04],[.97,.04],[.97,.96],[.03,.96],[.03,.04]]);ln([[.5,.04],[.5,.96]]);ln(Array.from({length:25},(_,i)=>[.5+.09*Math.cos(i*.2618),.5+.15*Math.sin(i*.2618)]));for(const s of [0,1]){const e=s?.97:.03,d=s?-.14:.14;ln([[e,.25],[e+d,.25],[e+d,.75],[e,.75]]);}};
-  poly([[0,.66],[.38,.44],[.42,.47],[.2,1],[0,1],[0,.76]],'#9b9c96');poly([[.385,.42],[1,.33],[1,.37],[.42,.48]],'#9b9c96');
-  const L=[[.03,.3],[.24,.24],[.33,.36],[.06,.5]],T=[[.47,.52],[.8,.44],[.98,.86],[.5,1]],R=[[.66,.22],[.93,.2],[1,.3],[.7,.35]];pitch(L,8,true);pitch(R,8,true);pitch(T,12,true);
+  poly([[.5,.5],[.62,.36],[1,.3],[1,.345],[.64,.415],[.55,.53]],'#9b9c96');poly([[0,.86],[.2,.8],[.2,.86],[0,.93]],'#9b9c96');oval(w*.275,h*.63,w*.272,h*.33,'#a9a8a0');
+  const T=[[.6,.54],[.88,.47],[1.03,.9],[.625,1.02]];pitch(T,12,true);
   // 헬스장: 단계마다 넓어지는 흰 아치 지붕
-  {const x=w*.4,y=h*.4,W2=w*(.09+gy*.022),H2=h*(.1+gy*.022);poly([[x/w-.02,y/h+.01],[(x+W2)/w+.05,y/h-.03],[(x+W2)/w+.06,y/h+.05],[x/w-.01,y/h+.1]],'#b8b3a6');g.fillStyle='#7d8893';g.fillRect(x,y-H2*.35,W2,H2*.6);g.fillStyle='#2b3b4d';for(let i=0;i<6+gy*2;i++)g.fillRect(x+4+i*(W2-6)/(6+gy*2),y-H2*.2,W2/(9+gy*3),H2*.36);
+  {const x=w*.64,y=h*.34,W2=w*(.11+gy*.028),H2=h*(.1+gy*.024);poly([[x/w-.02,y/h+.01],[(x+W2)/w+.05,y/h-.03],[(x+W2)/w+.06,y/h+.05],[x/w-.01,y/h+.1]],'#b8b3a6');g.fillStyle='#7d8893';g.fillRect(x,y-H2*.35,W2,H2*.6);g.fillStyle='#2b3b4d';for(let i=0;i<6+gy*2;i++)g.fillRect(x+4+i*(W2-6)/(6+gy*2),y-H2*.2,W2/(9+gy*3),H2*.36);
     G=g.createLinearGradient(x,0,x+W2,0);G.addColorStop(0,'#fdfdfd');G.addColorStop(1,'#c3ccd4');g.fillStyle=G;g.beginPath();g.moveTo(x-4,y-H2*.3);g.quadraticCurveTo(x+W2*.5,y-H2*1.35,x+W2+4,y-H2*.3);g.closePath();g.fill();g.fillStyle=A;g.fillRect(x-4,y-H2*.34,W2+8,5);
     for(let i=0;i<9;i++){g.fillStyle=['#c0392b','#34495e','#ecf0f1','#2980b9','#222'][i%5];g.fillRect(x+W2*.1+i*13,y+h*.055,9,5);}}
   // 트레이닝장: 단계마다 작은 골대, 콘, 조명
   const P3=(u,v)=>{const p=at(T,u,v);return [p[0]*w,p[1]*h];},goal2=(u,v,k)=>{const [x,y]=P3(u,v);g.strokeStyle='#fff';g.lineWidth=2.5;g.strokeRect(x,y-13*k,34*k,13*k);g.lineWidth=.6;for(let i=1;i<6;i++){g.beginPath();g.moveTo(x+i*5.6*k,y-13*k);g.lineTo(x+i*5.6*k,y);g.stroke();}};
-  goal2(.2,.35,1);for(let i=0;i<tr*2;i++)goal2(.3+i*.09,.3+(i%2)*.3,.9);for(let i=0;i<4+tr*7;i++){const [x,y]=P3(.55+(i%9)*.04,.25+(i%4)*.14);g.fillStyle=i%2?'#ff7a1a':'#ffe14a';g.beginPath();g.moveTo(x-3,y);g.lineTo(x,y-7);g.lineTo(x+3,y);g.fill();}
+  goal2(.2,.35,1.3);for(let i=0;i<tr*2;i++)goal2(.3+i*.09,.3+(i%2)*.3,1.2);for(let i=0;i<4+tr*7;i++){const [x,y]=P3(.55+(i%9)*.04,.25+(i%4)*.14);g.fillStyle=i%2?'#ff7a1a':'#ffe14a';g.beginPath();g.moveTo(x-3,y);g.lineTo(x,y-7);g.lineTo(x+3,y);g.fill();}
   for(let i=0;i<6+tr*2;i++){const [x,y]=P3(.15+(i*.37)%.75,.2+(i*.53)%.65);oval(x+3,y,5,2,'#0005');line([x,y-9],[x,y-2],5,i%2?A:'#f1f1f1');oval(x,y-12,2.6,2.8,'#d9a273');}
   if(tr>1)for(const [u,v] of [[0,0],[1,0],[0,1]].slice(0,tr)){const [x,y]=P3(u,v);line([x,y],[x,y-58],3,'#c9ced6');g.fillStyle='#fffbe0';g.fillRect(x-11,y-68,22,11);}
-  // 경기장: 단계마다 커지는 타원
-  {const x=w*.12,y=h*.76,k=.6+st*.09,rx=w*.095*k,ry=h*.17*k;oval(x+10,y+8,rx*1.05,ry*1.05,'#0004');oval(x,y,rx,ry,A);oval(x,y-3-st*2,rx*.97,ry*.93,hexOf(A,.2));for(let i=0;i<st;i++){g.strokeStyle=i%2?B:'#ffffff90';g.lineWidth=2;g.beginPath();g.ellipse(x,y-2-st,rx*(.92-i*.05),ry*(.88-i*.06),0,0,7);g.stroke();}g.fillStyle='#39934a';g.fillRect(x-rx*.5,y-ry*.42,rx,ry*.8);g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(x-rx*.46,y-ry*.37,rx*.92,ry*.7);g.beginPath();g.moveTo(x,y-ry*.37);g.lineTo(x,y+ry*.33);g.stroke();}
-  for(let i=0;i<46;i++){const u=i/45;tree(w*(.435-u*.2)+rn()*8,h*(.5+u*.5),9+u*9);}for(let i=0;i<30;i++)tree(w*(.44+i*.0195),h*(.475-i*.0036),7+rn()*3);
-  const tag=(x,y,t)=>{g.font="700 17px 'Noto Sans KR',sans-serif";const q=g.measureText(t).width+20;g.fillStyle='#0a1430e8';g.beginPath();g.roundRect(x-q/2,y-15,q,27,4);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+5);};if(!cv.dataset.bare){tag(w*.12,h*.95,'경기장');tag(w*.45,h*.2,'헬스장');tag(w*.73,h*.92,'트레이닝장');}
+  // 나무 길
+  for(let i=0;i<22;i++)tree(w*(.578-i*.0006)+rn()*7,h*(.52+i*.024),9+i*.35);for(let i=0;i<20;i++)tree(w*(.62+i*.0195),h*(.455-i*.0045),7+rn()*3);
+  // 경기장: 꾸민 모습 그대로 크게
+  {const sc=document.createElement('canvas');sc.width=1540;sc.height=840;groundDraw(sc,{...sdNow(),l:Math.min(1,sdNow().l)},true);g.drawImage(sc,w*(-.09),h*.13,w*.73,w*.73*840/1540);}
+  const tag=(x,y,t)=>{g.font="700 17px 'Noto Sans KR',sans-serif";const q=g.measureText(t).width+20;g.fillStyle='#0a1430e8';g.beginPath();g.roundRect(x-q/2,y-15,q,27,4);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+5);};if(!cv.dataset.bare){tag(w*.275,h*.965,'경기장');tag(w*(.695+gy*.014),h*.15,'헬스장');tag(w*.8,h*.955,'트레이닝장');}
   g=m;}
 function hqView(buy){hqDraw($('hqCv'));const row=(t,p,b,k)=>`<article><canvas width="480" height="200" data-hq="${k}" aria-hidden="true"></canvas><h3>${t}</h3><p>${p}</p>${b}</article>`;
   $('hqs').innerHTML=row('경기장','비기거나 이기면 골드를 더 받아요. 지금은 '+(save.stad*40+sdSum()*10)+'G를 더 받아요.','<button data-ground>내 경기장 꾸미기</button>',0)+row('헬스장','뛸 때 체력이 덜 닳아요.',buy('gym','키우기',400*((save.gym||0)+1),3),1)+row('트레이닝장','선수 능력을 올리는 값이 싸져요.',buy('train','키우기',400*(save.train+1),3),2);
-  const big=document.createElement('canvas');big.width=1240*2;big.height=440*2;big.dataset.bare=1;hqDraw(big);const gr=document.createElement('canvas');gr.width=1100;gr.height=600;groundDraw(gr,sdNow());
-  $('hqs').querySelectorAll('canvas').forEach(v=>{const q=v.getContext('2d'),k=+v.dataset.hq;k===0?q.drawImage(gr,100,70,1000*.96,400*.96,0,0,480,200):k===1?q.drawImage(big,900,170,720,300,0,0,480,200):q.drawImage(big,1230,440,1010,421,0,0,480,200);});}
+  const big=document.createElement('canvas');big.width=1240*2;big.height=600*2;big.dataset.bare=1;hqDraw(big);const gr=document.createElement('canvas');gr.width=1100;gr.height=600;groundDraw(gr,sdNow());
+  $('hqs').querySelectorAll('canvas').forEach(v=>{const q=v.getContext('2d'),k=+v.dataset.hq;k===0?q.drawImage(gr,100,70,1000*.96,400*.96,0,0,480,200):k===1?q.drawImage(big,1480,190,760,317,0,0,480,200):q.drawImage(big,1460,610,1020,425,0,0,480,200);});}
 // ===== 노래: 직접 만든 가락을 그때그때 연주한다 =====
 const bgm={on:lsGet('fc-bgm')!=='0',v:Math.max(.05,Math.min(1,+lsGet('fc-bgmv')||.5)),g:null,at:0,n:0,mode:'',go:false};
 const HZ=n=>440*2**((n-69)/12),TUNE={menu:{bpm:104,ch:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],ld:[76,0,74,72,0,69,72,0, 72,0,69,67,0,65,69,0, 67,0,72,76,0,79,76,0, 74,0,71,74,79,0,74,0]},play:{bpm:118,ch:[[52,55,59],[52,55,59],[48,52,55],[50,54,57]],ld:[64,0,64,67,0,71,0,71, 69,0,67,69,0,64,0,0, 64,0,64,67,0,72,0,71, 69,0,66,69,0,74,0,0]}};
