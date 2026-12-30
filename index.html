@@ -147,7 +147,7 @@ button:disabled{opacity:.4;cursor:default}
 <canvas id="c" aria-label="축구 경기장"></canvas>
 <div id="top"><span style="color:#ff8a80" id="myName"></span><span id="score">0 : 0</span><span style="color:#8cc8ff" id="foeName"></span><span id="time"></span><span id="ping" hidden style="font-size:13px"></span><button id="subTop">교체 5</button><button id="pauseBtn" aria-label="일시정지">Ⅱ</button></div>
 <div id="toast" role="status" hidden></div><button id="loft" hidden style="position:absolute;right:10px;bottom:20px">각도: 중간</button>
-<div class="screen" id="found" hidden><h1>우리 팀 고르기</h1><p id="foundTxt"></p><div class="nmrow"><input id="nm" maxlength="8" placeholder="클럽 이름 직접 짓기" aria-label="클럽 이름" style="font-size:20px;padding:10px;user-select:text"><label id="lvBox">난이도 <select id="lv"><option value="0">아주 쉬움 (승리 100G)</option><option value="1" selected>쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label><button id="make">창단하기</button><button id="noChange" hidden>취소</button></div><div id="teams"></div></div>
+<div class="screen" id="found" hidden><h1>우리 팀 고르기</h1><p id="foundTxt"></p><div class="nmrow"><input id="nm" maxlength="8" placeholder="클럽 이름 직접 짓기" aria-label="클럽 이름" style="font-size:20px;padding:10px;user-select:text"><label id="lvBox">난이도 <select id="lv"><option value="0">1단계 아주 쉬움 (승리 100G)</option><option value="1" selected>2단계 쉬움 (150G)</option><option value="2">3단계 보통 (250G)</option><option value="3">4단계 조금 어려움 (320G)</option><option value="4">5단계 어려움 (400G)</option><option value="5">6단계 아주 어려움 (600G)</option><option value="6">7단계 고수 (700G)</option><option value="7">8단계 챔피언 (800G)</option><option value="8">9단계 전설 (950G)</option><option value="9">10단계 한계 돌파 (1100G)</option></select></label><button id="make">창단하기</button><button id="noChange" hidden>취소</button></div><div id="teams"></div></div>
 <div class="screen" id="event" hidden></div>
 <nav id="nav" hidden><div id="logo"></div><h1 id="clubName"></h1><div id="tovr"></div><div class="gold" id="gold"></div><i></i><button id="homeTab">홈</button><button id="clubBtn">선수단</button><button id="mkBtn">이적 시장</button><button id="tblBtn">순위·기록</button><button id="clanBtn">클럽</button><button id="keysBtn">설정</button></nav>
 <div class="screen" id="home">
@@ -166,7 +166,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="screen" id="kitroom" hidden></div>
 <div id="adW"><div id="adL" class="adS"></div><div id="adR" class="adS"></div></div>
 <div class="screen" id="ground" hidden></div><div class="screen" id="coachs" hidden></div>
-<div class="screen" id="keys" hidden><div class="tiles"><section class="t"><h2>조작키</h2><div class="kmB" role="group" aria-label="키 방식"><button data-km="basic">기본키</button><button data-km="fifa">피파키</button><button data-km="custom">직접 설정</button></div><p id="kmT"></p><select id="keyMode" hidden><option value="basic">기본</option><option value="fifa">FIFA 방식</option><option value="custom">직접 설정</option></select><div id="keyList"></div></section><section class="t"><h2>조작 설명</h2><p id="keyHelp"></p></section><section class="t"><h2>노래와 함성</h2><p>힙합 느낌 노래예요. 경기 중에는 관중 함성도 들려요.</p><button class="bgmB"></button><label>크기 <input type="range" id="bgmV" min="5" max="100"></label></section><section class="t"><h2>난이도</h2><p>언제든 바꿀 수 있고, 다음 경기부터 적용돼요. 어려울수록 승리 골드가 많아요.</p><label>난이도 <select id="lv2"><option value="0">아주 쉬움 (승리 100G)</option><option value="1">쉬움 (150G)</option><option value="2">보통 (250G)</option><option value="3">어려움 (400G)</option><option value="4">아주 어려움 (600G)</option></select></label></section><section class="t"><h2>우리 팀</h2><div id="teamNow"></div><button id="teamBtn">팀 바꾸기</button></section><section class="t"><h2>저장 데이터</h2><p>파일로 저장하면 다른 기기에서도 이어서 할 수 있어요.</p><button id="saveBtn">저장하기</button><button id="loadBtn">불러오기</button><button id="resetBtn">데이터 초기화</button><button id="undoNew" hidden>초기화 전 기록 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></section></div><button id="keyClose">처음 화면으로</button></div>
+<div class="screen" id="keys" hidden><div class="tiles"><section class="t"><h2>조작키</h2><div class="kmB" role="group" aria-label="키 방식"><button data-km="basic">기본키</button><button data-km="fifa">피파키</button><button data-km="custom">직접 설정</button></div><p id="kmT"></p><select id="keyMode" hidden><option value="basic">기본</option><option value="fifa">FIFA 방식</option><option value="custom">직접 설정</option></select><div id="keyList"></div></section><section class="t"><h2>조작 설명</h2><p id="keyHelp"></p></section><section class="t"><h2>노래와 함성</h2><p>힙합 느낌 노래예요. 경기 중에는 관중 함성도 들려요.</p><button class="bgmB"></button><label>크기 <input type="range" id="bgmV" min="5" max="100"></label></section><section class="t"><h2>난이도</h2><p>언제든 바꿀 수 있고, 다음 경기부터 적용돼요. 어려울수록 승리 골드가 많아요.</p><label>난이도 <select id="lv2"><option value="0">1단계 아주 쉬움 (승리 100G)</option><option value="1">2단계 쉬움 (150G)</option><option value="2">3단계 보통 (250G)</option><option value="3">4단계 조금 어려움 (320G)</option><option value="4">5단계 어려움 (400G)</option><option value="5">6단계 아주 어려움 (600G)</option><option value="6">7단계 고수 (700G)</option><option value="7">8단계 챔피언 (800G)</option><option value="8">9단계 전설 (950G)</option><option value="9">10단계 한계 돌파 (1100G)</option></select></label></section><section class="t"><h2>우리 팀</h2><div id="teamNow"></div><button id="teamBtn">팀 바꾸기</button></section><section class="t"><h2>저장 데이터</h2><p>파일로 저장하면 다른 기기에서도 이어서 할 수 있어요.</p><button id="saveBtn">저장하기</button><button id="loadBtn">불러오기</button><button id="resetBtn">데이터 초기화</button><button id="undoNew" hidden>초기화 전 기록 불러오기</button><input type="file" id="loadFile" accept=".json,application/json" hidden></section></div><button id="keyClose">처음 화면으로</button></div>
 <div class="screen" id="net" hidden><h2>온라인 대전</h2><p>방장이 왼쪽(내 팀), 친구가 오른쪽 팀이에요. 골드는 받지 않고, 결과는 아래 기록에 남아요.</p><button id="clanGo">클럽 리그 하러 가기</button>
 <div class="duo"><section class="t"><h2>방 만들기</h2><p>코드가 나오면 친구에게 보내세요.</p><button id="netHost">방 만들기</button><div id="roomBox" hidden><div id="roomCode"></div><button id="netCopy">링크 복사</button></div>
 </section><section class="t"><h2>친구 방에 들어가기</h2><p>친구가 보낸 10자리 코드를 넣으세요.</p><input id="joinCode" maxlength="14" placeholder="10자리 코드" autocomplete="off" autocapitalize="characters"><button id="netGo">들어가기</button></section></div>
@@ -255,7 +255,7 @@ function keeperKick(p){
 // 다리를 건드린 태클 중 반칙으로 부는 비율
 const FOUL=.4,FOUL_AI=.18,FOUL_NET=.25;
 function tackle(p){if(p.cd>0||p.down>0||p.slide>0)return;p.slide=.28;}
-function start(m){two=m;yellow.clear();sentOff.clear();newSquad();cele=null;menu=false;matchLv=Math.max(0,Math.min(4,2+DL()*.2+(save.diff-1)*.25));$('subs').hidden=$('club').hidden=true;score=[0,0];time=180;half=1;added=[5+Math.random()*7|0,8+Math.random()*10|0];foul=fp=pop=null;trailed=[false,false];tac=[+$('tac').value,0];running=true;pause=1;msg='준비!';mGoals={};kickoff(0);hud();}
+function start(m){two=m;yellow.clear();sentOff.clear();newSquad();cele=null;menu=false;dfM=dfN();dfT=teamOvr();matchLv=Math.max(0,Math.min(7,2+DL()*.2+DFL[dfM]));$('subs').hidden=$('club').hidden=true;score=[0,0];time=180;half=1;added=[5+Math.random()*7|0,8+Math.random()*10|0];foul=fp=pop=null;trailed=[false,false];tac=[+$('tac').value,0];running=true;pause=1;msg='준비!';mGoals={};kickoff(0);hud();}
 function hud(){$('score').textContent=score[0]+' : '+score[1];{const el=(half===1?180:90)-time,ex=el-90,e=$('time'),h=(half===1?'전반 ':'후반 ')+Math.min(45,Math.max(0,Math.floor(el/2)))+'분'+(ex>=0?`<b class="exT">추가 ${Math.min(Math.ceil(added[half-1]/2),Math.max(1,Math.ceil(ex/2)))}/${Math.ceil(added[half-1]/2)}분</b>`:'');if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}}}
 function kick(p,dx,dy,v){
   if(ball.o!==p)return;
@@ -295,8 +295,15 @@ const FM={'4-3-3':[[190,80],[160,210],[160,350],[190,480],[300,150],[270,280],[3
 // 자리별 포지션 (0 GK,1 CB,2 CM,3 LW,4 RW,5 ST,6 LB,7 RB)
 const ROLES={'4-3-3':[0,6,1,1,7,2,2,2,3,5,4],'4-4-2':[0,6,1,1,7,3,2,2,4,5,5],'3-5-2':[0,1,1,1,3,2,2,2,4,5,5],'4-2-3-1':[0,6,1,1,7,2,2,3,2,4,5]};
 const XI=[1,2,7,8,9,3,10,11,4,6,5];
-const LV=[[150,.5,130,230,90,540],[165,.9,170,260,65,590],[178,1.3,205,285,48,630],[190,1.7,235,300,35,660],[202,2.1,265,320,25,700]];
-const lv=()=>{const i=Math.max(0,Math.min(4,matchLv+Math.max(-.5,save.skill||0)+rage()*.05)),a=Math.floor(i),b=Math.min(4,a+1),r=i-a,n=LV[a].map((x,k)=>x+(LV[b][k]-x)*r);return {v:n[0],tk:n[1],gk:n[2],far:n[3],err:n[4],pow:n[5]};};
+const LV=[[150,.5,130,230,90,540],[165,.9,170,260,65,590],[178,1.3,205,285,48,630],[190,1.7,235,300,35,660],[202,2.1,265,320,25,700],[211,2.6,290,335,18,740],[218,3.1,312,350,13,775],[224,3.6,332,362,10,805]];
+// 난이도 10단계(save.dn 0~9). 예전 5단계(save.diff)는 비슷한 이름의 단계로 옮긴다
+// DFL 움직임·태클·골키퍼, DFV 상대 선수 가치, DFT 우리 팀 가치에 견준 최저 가치(없으면 리그대로), DFG 이긴 골드, DFB 아이템 상자, DFE 이벤트 골드 배수
+var DFL=[-.3,.15,.5,.85,1.2,1.6,2,2.4,2.8,3.3],DFV=[-3,1,5,9,13,17,21,26,31,37],DFT=[-99,-99,-99,-16,-11,-6,-1,4,9,15],DFG=[100,150,250,320,400,600,700,800,950,1100],DFB=[1,1,1,1,2,2,2,3,3,4],DFE=[.7,1,1.3,1.45,1.6,2,2.1,2.2,2.3,2.5],dfM=1,dfT=0,SVF=[.1,.4,.5,.6,.68,.76,.82,.87,.9,.93],SVN=[0,.04,.08,.12,.16,.21,.26,.31,.36,.42];
+function svPick(y){if(ball.sv||two||ball.last!==0)return;const D=W-(ball.sx??ball.x);ball.sv=y>GT-6&&y<GB+6&&Math.random()<SVN[dfM]+(SVF[dfM]-SVN[dfM])*Math.max(0,Math.min(1,(D-110)/170))?1:2;}
+function svHit(p){return ball.sv===1&&p.k&&p.t===1&&!two&&!ball.o&&Math.abs(ball.x-p.x)<32&&Math.abs(ball.y-p.y)<46;}
+function dfN(){const n=save.dn;return Number.isInteger(n)&&n>=0&&n<=9?n:[0,1,2,4,5][save.diff??1]??1;}
+function dfSet(n){save.dn=Math.max(0,Math.min(9,n|0));save.diff=[0,1,2,2,3,4,4,4,4,4][save.dn];}
+const lv=()=>{const i=Math.max(0,Math.min(7,matchLv+Math.max(-.5,save.skill||0)+rage()*.05)),a=Math.floor(i),b=Math.min(7,a+1),r=i-a,n=LV[a].map((x,k)=>x+(LV[b][k]-x)*r);return {v:n[0],tk:n[1],gk:n[2],far:n[3],err:n[4],pow:n[5]};};
 let matchLv=1;
 let menu=false,squad,bench,subsLeft,roster,ME=0,sprint2=false;const stick2={dx:0,dy:0};
 try{if(new URLSearchParams(location.search).get('start')==='new')history.replaceState(null,'',location.pathname);}catch(e){}
@@ -324,7 +331,7 @@ function trN(){return Math.max(0,Math.min(2,save.tr|0));}
 // 승격 순위: 3단계 4위, 2단계 3위, 1단계 2위 안. foeV는 상대 팀 실력
 function upN(){return 4-trN();}
 function divN(d=save.div,t=trN()){return `${DIV[d]||DIV[0]} ${3-t}단계`;}
-function foeV(){const d=DL();return 52+d*4+Math.max(0,d-4)*1.6;}
+function foeV(){const d=DL();return Math.min(128,Math.max(52+d*4+Math.max(0,d-4)*1.6+DFV[dfM],dfT+DFT[dfM]));}
 const face=n=>{const f=(save.fc||{})[n];return f===undefined?face0(n):faceOf(f,n===save.me&&phMine?phMine.svg:'');},newFc=()=>1000+(Math.random()*1e6|0);
 var phMine=null;
 function faceOf(f,ph){const r=(k,m)=>Math.floor(f/k)%m,skin=['#f3cfae','#ecc09a','#d9a273','#bd8354','#865536'][r(1,5)],hair=['#2b1d14','#15120f','#4d3220','#7a5128','#c9a14f','#8f4526'][r(5,6)],h=r(30,7),e=r(210,3),m=r(630,4),x=r(2520,6),H=`fill="${hair}"`;
@@ -357,7 +364,7 @@ function home(){
 function sound(freq,dur,type='triangle'){try{const a=sound.a||(sound.a=new AudioContext()),o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=freq;v.gain.setValueAtTime(.12,a.currentTime);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(v);v.connect(a.destination);o.start();o.stop(a.currentTime+dur);}catch(e){}}
 function reward(){
   sound(2100,.8,'square');if(two)return;
-  const d=score[0]-score[1],g2=ff?0:(d>0?[100,150,250,400,600][save.diff??1]+save.div*90:d?30:60)+(d>=0?save.stad*40+sdSum()*10+Math.min(200,save.fans>>2):0);
+  const d=score[0]-score[1],g2=ff?0:(d>0?DFG[dfN()]+save.div*90:d?30:60)+(d>=0?save.stad*40+sdSum()*10+Math.min(200,save.fans>>2):0);
   if(!ff)save.skill=Math.max(-1.5,Math.min(1,(save.skill||0)+(d>0?.25:d<0?-.35:0)));
   save.sta={};roster.forEach(q=>save.sta[q.num]=Math.max(.2,q.sta));
   for(const n in save.inj){if(--save.inj[n]<=0)delete save.inj[n];}roster.forEach(q=>{if(q.fresh)save.inj[q.num]=2;});save.gold+=g2;if(!ff)save.games++;save.pts+=d>0?3:d?0:1;save.fans+=d>0?15+save.stad*5:d?0:4;
@@ -546,7 +553,8 @@ function update(dt){
       to(p,p.t?W-40:40,Math.max(GT+10,Math.min(GB-10,ball.y)),p.t&&!two?lv().gk:110+(stat(p,3)-50)*1.7,dt);
       }
     if(p.k){const vt=ball.vx*(p.t?1:-1);
-      if(!ball.o&&vt>250){const pred=Math.max(GT+10,Math.min(GB-10,ball.y+ball.vy*Math.abs((p.x-ball.x)/ball.vx))),m=(p.t&&!two?lv().gk:110+(stat(p,3)-50)*1.7)*dt;p.y+=Math.max(-m,Math.min(m,pred-p.y));}
+      if(p.t&&!two&&!ball.o&&vt>330){const T=(p.x-ball.x)/ball.vx;if(T>0){const y=ball.y+ball.vy*T;svPick(y);if(ball.sv===1){const m=560*dt;p.y+=Math.max(-m,Math.min(m,Math.max(GT-4,Math.min(GB+4,y))-p.y));}}}
+      if(!ball.o&&vt>250&&!(p.t&&ball.sv===1)){const pred=Math.max(GT+10,Math.min(GB-10,ball.y+ball.vy*Math.abs((p.x-ball.x)/ball.vx))),m=(p.t&&!two?lv().gk:110+(stat(p,3)-50)*1.7)*dt;p.y+=Math.max(-m,Math.min(m,pred-p.y));}
       if(ball.o===p){p.hold+=dt;p.fx=p.t?-1:1;p.fy=0;
         for(const q of P)if(q.t!==p.t&&Math.hypot(q.x-p.x,q.y-p.y)<130)to(q,450,q.y,200,dt);
         if(p.hold>(human_(p.t)?1.7:.8))keeperKick(p);}else p.hold=0;
@@ -583,12 +591,12 @@ function update(dt){
     if(ball.two===p&&!ball.o&&!(human_(p.t)&&p===sel[p.t]))continue; // 직접 조종하지 않는 선수는 알아서 피한다
     if(!p.k&&!ball.o&&human_(p.t)&&p===sel[p.t]&&held(p.t,'KeyZ')&&ball.last===p.t&&Math.hypot(ball.vx,ball.vy)>120)continue;
     if(ball.o&&ball.o.shield&&p.t!==ball.o.t)continue;
-    if(p!==ball.o&&p.cd<=0&&!(ball.o&&ball.o.skill>0)&&!(p.down>0)&&!(p.slide>0)&&!(ball.o&&ball.o.k)&&Math.hypot(p.x+p.fx*8-ball.x,p.y+p.fy*8-ball.y)<(p.k?(Math.hypot(ball.vx,ball.vy)>750?13:Math.hypot(ball.vx,ball.vy)>500?16:22):p===sel[p.t]&&(p.t===0||two)?19:13)+Math.max(-2,(stat(p,7)-55)*.12)+(runner&&runner.p===p?18:ball.last===p.t&&!p.k?7:0)){
+    if(p!==ball.o&&p.cd<=0&&!(ball.o&&ball.o.skill>0)&&!(p.down>0)&&!(p.slide>0)&&!(ball.o&&ball.o.k)&&(svHit(p)||Math.hypot(p.x+p.fx*8-ball.x,p.y+p.fy*8-ball.y)<(p.k?(Math.hypot(ball.vx,ball.vy)>750?13:Math.hypot(ball.vx,ball.vy)>500?16:22):p===sel[p.t]&&(p.t===0||two)?19:13)+Math.max(-2,(stat(p,7)-55)*.12)+(runner&&runner.p===p?18:ball.last===p.t&&!p.k?7:0))){
       if(ball.off){const off=ball.off.includes(p);ball.off=null;if(off){say('🚩 오프사이드',p.x,p.y);if(human_(p.t))tipMsg(p.t===ME?'🚩 오프사이드! 패스하는 순간 상대 마지막 수비수보다 앞에 있었어요':'🚩 상대가 오프사이드에 걸렸어요');sound(2000,.4,'square');setPiece(1-p.t,p.x,p.y,'프리킥');return;}}
       if(ball.thr===p||ball.two===p){const th=ball.thr===p;ball.thr=ball.two=null;say(th?'✖ 2터치 반칙: 던진 선수가 다시 잡았어요':'✖ 2터치 반칙: 찬 선수가 혼자 다시 찼어요',p.x,p.y);sound(2000,.4,'square');setPiece(1-p.t,p.x,p.y,'프리킥');return;}
       ball.thr=ball.two=null;
       if(p.k&&!ball.o&&ball.last!==p.t&&Math.hypot(ball.vx,ball.vy)>330){
-        if(Math.random()>=((!p.t||two)?Math.abs(ball.y-(ball.gy?ball.gy[p.t]:p.y))<LINED?linedRate:diveRate:v=>1-(1-saveRate(v))*.7)(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
+        if(!svHit(p)&&Math.random()>=((!p.t||two)?Math.abs(ball.y-(ball.gy?ball.gy[p.t]:p.y))<LINED?linedRate:diveRate:v=>1-(1-saveRate(v))*.7)(keeperValue(p))){p.cd=.6;p.down=.45;continue;}
         const speed=Math.hypot(ball.vx,ball.vy);if(Math.random()<catchRate(speed)){ball.spin=0;ball.o=p;ball.last=p.t;ball.free=.25;p.down=.35;sound(320,.15,'triangle');break;}
         const side=Math.sign(ball.y-p.y)||(Math.random()<.5?-1:1);
         ball.vx=(p.t?-1:1)*(60+Math.random()*180);ball.vy=side*(280+Math.random()*120);ball.spin=0;ball.last=p.t;ball.free=.18;p.cd=.9;p.down=.45;sound(220,.2,'square');break;
@@ -847,7 +855,7 @@ const oInit=init;init=()=>{if(!Array.isArray(save.start)||save.start.length!==11
 function takeKick(pen,p,x,y){P.forEach(q=>{q.slide=q.down=q.fall=0;});p.x=x;p.y=y;ball.o=p;ball.x=x+19;ball.y=y;ball.z=0;dead=null;sel[0]=p;msg='';fp={pen,p,ax:0,ay:.45,pow:0,ch:false,curl:false,fly:0,t:0};}
 function fpShoot(){const f=fp;if(!f.ch)return;f.ch=false;f.fly=.001;const e=Math.max(.06,.45-(stat(f.p,1)-55)*.011)*(f.pen?.22:.42)*Math.min(2.2,Math.hypot(W-f.p.x-19,280-f.p.y)/Math.max(1,W-f.p.x-19));
   f.tx=f.ax+(Math.random()-.5)*e*2;f.ty=f.ay+(Math.random()-.5)*e+Math.max(0,f.pow-.85)*3;
-  f.kx=Math.random()<(pkq?.12:(f.pen?.15:.45)+matchLv*.08)?f.tx:[-.65,0,.65][Math.random()*3|0];const D=Math.hypot(W-f.p.x-19,280-f.p.y);f.dur=(.45+D/500)*(1.3-f.pow*.6);f.wall=f.ax>0?-.28:.28;
+  f.kx=Math.random()<(pkq?.12:(f.pen?.15:.45)+Math.min(4,matchLv)*.08)?f.tx:[-.65,0,.65][Math.random()*3|0];const D=Math.hypot(W-f.p.x-19,280-f.p.y);f.dur=(.45+D/500)*(1.3-f.pow*.6);f.wall=f.ax>0?-.28:.28;
   f.res=Math.abs(f.tx)>1||f.ty>1?'골대를 벗어났어요':!f.pen&&!f.curl&&f.ty<.45&&Math.abs(f.tx-f.wall)<.42?'수비벽에 맞았어요':!f.pen&&f.pow<Math.min(.7,D/750)?'힘이 부족했어요':Math.abs(f.kx-f.tx)<(f.pen?(f.curl?.22:.32):(f.curl?.4:.52))&&f.ty<(f.pen?.8:.92)&&f.pow<(f.pen?.88:.95)?'골키퍼 선방!':'골';sound(140,.15);}
 function fpEnd(){const f=fp;fp=null;ball.by=f.p;ball.free=1;ball.spin=ball.vy=ball.z=ball.vz=0;
   if(f.res==='골'){ball.o=null;ball.x=W+2;ball.y=280+f.tx*65;ball.vx=10;}
@@ -1543,7 +1551,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.14.0';
+const VERSION='4.15.0';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2220,17 +2228,17 @@ function foundView(){pickT=changing&&save.team?save.team:null;const F=$('found')
   $('teams').innerHTML=TEAMS.map(([k,l])=>`<div class="lg"><h2>${k}</h2><div>${l.map(t=>`<button data-team="${t[0]}" aria-pressed="${pickT===t[0]}">${crest(t,38,44)}<span>${t[0]}</span></button>`).join('')}</div></div>`).join('');}
 $('teams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.team;pickT=pickT===n?null:n;$('nm').value=pickT||'';for(const x of $('teams').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.team===pickT);};
 $('make').onclick=()=>{const t=pickT&&teamOf(pickT);save.name=$('nm').value.trim()||pickT||'우리 FC';if(t){save.team=pickT;save.kit={c:t[1],s:t[2]};}else delete save.team;
-  if(!changing)save.diff=+$('lv').value;else for(const k of ['cup','ucl']){const q=save[k];if(q){q.teams[0]=save.name;if(q.group)q.group.t[0].n=save.name;}}
+  if(!changing)dfSet(+$('lv').value);else for(const k of ['cup','ucl']){const q=save[k];if(q){q.teams[0]=save.name;if(q.group)q.group.t[0].n=save.name;}}
   const first=!changing;changing=false;preview();home();if(first)stFound();store();goHome();};
 $('noChange').onclick=()=>{changing=false;show('keys');};
 $('teamBtn').onclick=()=>{changing=true;show('found');};
-$('lv2').onchange=()=>{save.diff=+$('lv2').value;store();};
+$('lv2').onchange=()=>{dfSet(+$('lv2').value);store();};
 // ---- 이벤트 경기: 랜덤 상황에서 시작하는 한 판. 리그·체력·부상에는 영향이 없다 ----
 let ev=null,evNext=null,evGo=false;
 const WIN='이기기',DRAW='비기거나 이기기',R=(a,b)=>a+(Math.random()*(b-a+1)|0);
 const EVK=[['대역전 도전',()=>rnd([[0,2],[1,3]]),55,85,DRAW,350],['한 골이 모자라',()=>rnd([[0,1],[1,2],[2,3]]),40,75,WIN,350],['결승골이 필요해',()=>rnd([[0,0],[1,1],[2,2]]),25,50,WIN,220],['리드를 지켜라',()=>rnd([[1,0],[2,1]]),45,80,WIN,160],['10명의 투혼',()=>rnd([[1,1],[1,0],[0,0]]),40,70,DRAW,260,'red'],['마지막 프리킥',()=>rnd([[0,1],[1,1],[1,2]]),12,20,0,280,'fk'],['운명의 페널티킥',()=>rnd([[0,1],[1,1],[1,2]]),10,18,0,200,'pk'],['기적을 보여줘',()=>[0,3],80,90,DRAW,600]];
 function evMake(){const old=evNext&&evNext.t;let k;do k=rnd(EVK);while(k[0]===old);const s=k[1](),left=R(k[2],k[3]);return evNext={t:k[0],s,left,need:k[4]||(s[0]<s[1]?DRAW:WIN),gold:k[5],k:k[6],foe:rnd(POOL)};}
-const evGold=e=>Math.round(e.gold*[.7,1,1.3,1.6,2][save.diff??1]/10)*10;
+const evGold=e=>Math.round(e.gold*DFE[dfN()]/10)*10;
 const evText=e=>`${e.s[0]} : ${e.s[1]}${e.s[0]<e.s[1]?'로 지고 있고':e.s[0]>e.s[1]?'로 이기고 있고':' 동점이고'} 후반 ${e.left}초가 남았어요.${e.k==='red'?' 한 명이 퇴장당해 우리는 10명이에요.':e.k==='fk'?' 우리 팀 프리킥부터 시작해요.':e.k==='pk'?' 우리 팀 페널티킥부터 시작해요.':''}`;
 function evView(){const e=evNext||evMake(),r=save.evs||{p:0,w:0,k:0,b:0};
   $('event').innerHTML=`<section class="t evc"><p class="gold">이벤트 경기</p><h1>${e.t}</h1><div class="evs"><span>${tidy(save.name)}</span><b>${e.s[0]} : ${e.s[1]}</b><span>${e.foe}</span></div><p class="big">후반 ${e.left}초</p><p>${evText(e)}</p><p>목표 <b>${e.need}</b> · 성공하면 <b class="gold">${evGold(e)}G</b></p><button data-evgo ${evLeft()?'':'disabled'}>${evLeft()?`도전하기 (오늘 ${evLeft()}번 남음)`:'오늘 경기를 다 했어요'}</button><button data-evre>다른 상황</button><button data-evx>처음 화면으로</button><p class="dim">도전 ${r.p}번 · 성공 ${r.w}번 · 연속 성공 ${r.k}번 (최고 ${r.b}번)<br>하루에 ${EVMAX}경기까지 할 수 있고 자정에 다시 채워져요. 중간에 그만둬도 한 번으로 세요.<br>리그 순위, 체력, 부상에는 영향이 없어요.</p></section>`;}
@@ -2252,7 +2260,7 @@ const rewardEv=reward;reward=()=>{if(!ev||two)return rewardEv();const e=ev,d=sco
 $('rate').addEventListener('click',x=>{if(x.target.closest('[data-evnext]')){msg='';evView();show('event');}});
 $('quit').addEventListener('click',()=>{if(ev){ev=null;home();show('home');}});
 const homeEv=home;home=()=>{homeEv();const e=evNext||evMake();$('evInfo').textContent=evLeft()?`오늘 ${evLeft()}번 남음 · ${e.t} · ${evText(e)}`:'오늘 경기를 다 했어요. 내일 다시 할 수 있어요.';};
-const keyViewT=keyView;keyView=()=>{keyViewT();$('lv2').value=save.diff??1;$('teamNow').innerHTML=logo()+`<b>${tidy(save.name)}</b>`;};
+const keyViewT=keyView;keyView=()=>{keyViewT();$('lv2').value=dfN();$('teamNow').innerHTML=logo()+`<b>${tidy(save.name)}</b>`;};
 // ---- 시즌 이야기: 경기 사이에 나오는 짧은 장면 ----
 // 한 장면은 {h:제목, p:['화자|대사'…], c:선택 번호}. 화자: n 해설, c 주장, m 감독, r 라이벌
 const DOWN=14; // 14~16위 강등. 승격은 upN()
@@ -3127,7 +3135,7 @@ const tlRest=k=>Object.entries(tlOf()).reduce((a,[j,c])=>a+(+j===k?0:c),0);
 function tlSwap(n){const k=toolOf(n),t=tlOf();if(tlRest(k)<SWN)return '';for(let i=0;i<SWN;i++){const j=Object.keys(t).filter(x=>+x!==k&&t[x]>0).sort((a,b)=>t[b]-t[a])[0];t[j]--;}t[k]=(t[k]||0)+1;store();return `${TOOL[k][1]} 1개로 바꿨어요.`;}
 function toolBox(n){const [i,t]=TOOL[toolOf(n)],k=toolOf(n);return `<div class="tlN"><i aria-hidden="true">${i}</i><span>필요한 도구: <b>${t}</b><br>가진 개수 <b class="gold">${tlHave(n)}개</b></span><button data-tlopen ${save.ib>0?'':'disabled'}>아이템 상자 열기 (${save.ib||0})</button><button data-tlsw ${tlRest(k)<SWN?'disabled':''}>다른 도구 ${SWN}개 → 1개</button></div>`;}
 let ibMsg='';
-function itemHtml(){const t=tlOf();return `<h2>아이템 상자</h2><p>경기에서 이기면 1개, 어려운 난이도에서 이기면 2개를 받아요. 상자마다 레벨업 도구가 ${IBN}개 들어 있어요.<br>선수마다 필요한 도구가 달라요. 선수 카드를 누르면 볼 수 있어요.</p><button data-ibopen ${save.ib>0?'':'disabled'}>아이템 상자 열기 (${save.ib||0}개)</button><p class="gold" role="status">${ibMsg}</p><div class="tlG">${TOOL.map(([i,n],k)=>`<div class="${t[k]?'':'no'}"><i aria-hidden="true">${i}</i>${n}<b>${t[k]||0}</b></div>`).join('')}</div>`;}
+function itemHtml(){const t=tlOf();return `<h2>아이템 상자</h2><p>경기에서 이기면 난이도에 따라 1~4개를 받아요. 상자마다 레벨업 도구가 ${IBN}개 들어 있어요.<br>선수마다 필요한 도구가 달라요. 선수 카드를 누르면 볼 수 있어요.</p><button data-ibopen ${save.ib>0?'':'disabled'}>아이템 상자 열기 (${save.ib||0}개)</button><p class="gold" role="status">${ibMsg}</p><div class="tlG">${TOOL.map(([i,n],k)=>`<div class="${t[k]?'':'no'}"><i aria-hidden="true">${i}</i>${n}<b>${t[k]||0}</b></div>`).join('')}</div>`;}
 // ===== 오래 하는 목표: 통산 기록으로 단계마다 아이템 상자를 받는다 =====
 const GOALS=[['w','통산 승리',[10,30,70,150,300,500,800]],['g','통산 골',[30,100,250,600,1200,2000,3500]],['lv','능력 올리기',[50,200,600,1500,3000,5000,8000]],['s','S급 이상 선수',[1,3,6,11,17]],['up','리그 단계',[3,6,9,12,15,18,20]],['king','챔피언 1단계 우승',[1,2,3,5,10]]],GOB=[2,3,5,8,12,18,25];
 const goNow=k=>k==='s'?save.own.filter(n=>ovr(n)>=95).length:k==='up'?save.div*3+trN():totOf()[k]||0;
@@ -3136,7 +3144,7 @@ $('club').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.goal){const g=GOALS.find(x=>x[0]===b.dataset.goal),G=totOf().got,i=G[g[0]]||0;if(i>=g[2].length||goNow(g[0])<g[2][i])return;G[g[0]]=i+1;save.ib=(save.ib||0)+GOB[i];store();sound(988,.3);club();}});
 const initTl=init;init=()=>{initTl();if(save.name&&!save.tl){save.tl={};save.ib=(save.ib||0)+3;}};
 // 시즌이 끝나면 score가 바뀔 수 있어서 먼저 본다. 둘이 하기와 온라인, 몰수패는 빼고
-const rewardTl=reward;reward=()=>{const w=!two&&!ff&&score[0]>score[1],g=!two&&!ff?Math.max(0,score[0]-(ev?ev.s[0]:0)):0,n=(save.diff??1)>2?2:1;rewardTl();if(two||net.role)return;const t=totOf();t.g+=g;if(w){t.w++;save.ib=(save.ib||0)+n;$('endText').textContent+=` · 아이템 상자 ${n}개`;}store();};
+const rewardTl=reward;reward=()=>{const w=!two&&!ff&&score[0]>score[1],g=!two&&!ff?Math.max(0,score[0]-(ev?ev.s[0]:0)):0,n=DFB[dfN()];rewardTl();if(two||net.role)return;const t=totOf();t.g+=g;if(w){t.w++;save.ib=(save.ib||0)+n;$('endText').textContent+=` · 아이템 상자 ${n}개`;}store();};
 init();
 // ===== 1인칭 도전: 내 선수 눈으로 수비를 제치고 골 넣기. 경기장은 둘러보기의 3D를 그대로 쓴다 =====
 // 하루에 3번, 골마다 아이템 상자 1개. 골드·리그·체력에는 영향이 없다. 좌표는 미터, +x 골대로 공격
@@ -3355,6 +3363,7 @@ async function fclTick(){if(!fOn()||fcl.busy||document.hidden||net.role||running
     if(fQ().length)await fclFlush();if(open&&fcl.cid&&fcl.ld){const was=fSig(fcl.d),cid=fcl.cid,d=await cloud.api.club.get(cid);if(d&&d.m[UID]){fcl.d=d;}else{fSet(null);fcl.msg='클럽에서 나오게 됐어요.';}if(fSig(fcl.d)!==was&&!$('clan').querySelector('[data-sure]'))clanView();}
     if(fcl.d){await fclSync();await fclReward();}}catch(e){}finally{fcl.busy=false;}}
 setInterval(fclTick,10000);setTimeout(fclTick,6000);
+{const o=kick;kick=function(p,...a){ball.sv=0;ball.sx=p.x;return o.call(this,p,...a);};}
 /*@close*/})();/*close@*/
 </script>
 </body></html>
