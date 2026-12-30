@@ -748,7 +748,7 @@ function progress(d){
     if(l.r<15)return ` · 리그 ${l.r}/15`;
     const rank=1+l.t.filter(x=>x.p>l.t[0].p).length,dv=save.div;let note=` · 시즌 ${rank}위`;
     note+=awards();
-    if(rank===1){save.gold+=1000*(save.div+1);save.boxes+=2;note+=' · 리그 우승!';}
+    if(rank===1){save.gold+=1000*(save.div+1);note+=' · 리그 우승!';}
     if(save.div>=PRO3&&rank<=3){newCup('ucl');note+=' · 챔스 진출';}else if(save.div>=PRO3&&rank<=5){newCup('cup');note+=' · FA 컵 진출';}
     if(rank<=UP&&dv<6){save.div++;note+=' · 승격!';}else if(rank>=DOWN&&dv>0){save.div--;note+=' · 강등';}else note+=dv===6?'':' · 잔류';
     save.goals={};newLeague();note+=nextYear();return note;}
@@ -760,7 +760,7 @@ function progress(d){
   if(!win){delete save[mode];mode='league';return ` · ${nm} 탈락`;}
   const next=[c.teams[0]];for(let i=2;i<c.teams.length;i+=2)next.push(rnd([c.teams[i],c.teams[i+1]]));c.log.push(c.teams.join('|'));c.teams=next;save.gold+=prize/8|0;
   if(next.length>1)return ` · ${nm} ${next.length}강 진출 +${prize/8|0}G`;
-  save.gold+=prize;save.boxes+=mode==='ucl'?5:2;delete save[mode];mode='league';return ` · 🏆 ${nm} 우승 +${prize}G`;
+  save.gold+=prize;delete save[mode];mode='league';return ` · 🏆 ${nm} 우승 +${prize}G`;
 }
 function bracket(){const c=save[mode];if(!c)return '';if(c.group)return '<h2>챔스 조별리그</h2>'+[...c.group.t].sort((a,b)=>b.p-a.p).map((x,i)=>`${i+1}. ${x.n} ${x.p}점`).join('<br>');
   let h=`<h2>${CUPS[mode][0]} ${c.teams.length}강 대진</h2><div class="row">`;for(let i=0;i<c.teams.length;i+=2)h+=`<div class="tie">${c.teams[i]}<hr>${c.teams[i+1]}</div>`;return h+'</div>';}
@@ -816,7 +816,7 @@ const oHome=home;home=()=>{init();oHome();$('logo').innerHTML=logo();
 CUPS.lcup=CUPS.league;delete CUPS.league;
 function pick(){mode=$('mode').value;if(mode!=='league'&&!save[mode])newCup(mode);home();}
 const oReward=reward;reward=()=>{init();const d=score[0]-score[1],opp=foe();oReward();
-  const m=save.mis;m.play++;if(d>0)m.win++;m.goal+=score[0];if(d>=3)save.boxes++;save.mk=null;save.auc=null;save.mk12=1;const note=progress(d);store();home();$('endText').textContent+=note;};
+  const m=save.mis;m.play++;if(d>0)m.win++;m.goal+=score[0];save.mk=null;save.auc=null;save.mk12=1;const note=progress(d);store();home();$('endText').textContent+=note;};
 function crowd(n,y0,h,vw,t){for(let i=0;i<n;i++)oval((i*71)%vw,y0+(i*37)%h+Math.sin(t*6+i)*2,3,3,['#e5383b','#2374e1','#ffd84a','#eee'][i%4]);}
 function man(x,y,col,label){oval(x,y,12,4,'#0005');if(col==='#e5383b'||col==='#2374e1'){g.save();g.translate(x,y);human({kit:col==='#e5383b'?myKit():foeKit(),fx:col==='#e5383b'?1:-1,fy:0,amp:0,skin:label.length%4,hair:label.length%5});g.restore();g.fillStyle='#fff';g.textAlign='center';g.font='bold 11px sans-serif';g.fillText(label,x,y+15);return;}line([x-4,y-14],[x-5,y],5,'#f1c7a0');line([x+4,y-14],[x+5,y],5,'#f1c7a0');line([x,y-30],[x,y-14],17,col);oval(x,y-40,8,8,'#f1c7a0');g.fillStyle='#fff';g.textAlign='center';g.font='bold 11px sans-serif';g.fillText(label,x,y+15);}
 function scenes(){if(intro){introScene();return;}const sc0=swap;if(!sc0)return;const vw=c.clientWidth||W,vh=c.clientHeight||H,t=sc0.t;g.setTransform(dpr,0,0,dpr,0,0);
@@ -1412,12 +1412,12 @@ function awards(){const top=Object.entries(save.goals).sort((a,b)=>b[1]-a[1])[0]
   const mine=top?{name:PN[top[0]],g:top[1]}:null,boot=7+(Math.random()*8|0),world=10+(Math.random()*14|0),a={year:year()};
   a.boot=mine&&mine.g>=boot?{...mine,gold:1500}:{name:who(),g:boot,gold:0};
   a.ballon=mine&&mine.g>world?{...mine,gold:2000}:{name:who(),g:world,gold:0};
-  save.gold+=a.boot.gold+a.ballon.gold;if(a.ballon.gold)save.boxes+=2;a.mine=mine;save.aw=a;return ' · 🏆 시상식';}
+  save.gold+=a.boot.gold+a.ballon.gold;a.mine=mine;save.aw=a;return ' · 🏆 시상식';}
 function awardView(){const a=save.aw,row=(t,x)=>`<h2>${t}</h2><p class="gold">${x.name} (${x.g}골)</p><p>${x.gold?`우리 팀 선수예요! +${x.gold}G`:'다른 팀 선수가 받았어요.'}</p>`;
   $('award').innerHTML=`<h1>🏆 ${a.year} 시상식</h1>`+row('⚽ 리그 득점왕',a.boot)+row('🥇 발롱도르',a.ballon)+(a.mine?`<p>우리 팀 최다 득점: ${a.mine.name} ${a.mine.g}골</p>`:'')+'<button id="awOk">확인</button>';
   $('awOk').onclick=()=>{delete save.aw;store();goHome();};}
 $('toHome').onclick=()=>{running=false;msg='';if(save.aw){awardView();show('award');}else goHome();};
-const rewardWc=reward;reward=()=>{const champ=mode==='wc'&&save.wc&&save.wc.teams.length===2;rewardWc();if(champ&&!save.wc){save.boxes+=3;store();}};
+const rewardWc=reward;reward=()=>{const champ=mode==='wc'&&save.wc&&save.wc.teams.length===2;rewardWc();};
 const homeCal=home;home=()=>{if(save.wc)mode='wc';homeCal();
   if(save.wc){$('mode').innerHTML='<option value="wc">월드컵 32강 토너먼트</option>';$('myName').textContent=save.wc.teams[0];$('clubName').textContent=`${save.name} · ${save.wc.teams[0]} 대표팀 감독`;}
   $('season').textContent=`📅 ${dateText()} · `+$('season').textContent;};
@@ -1499,7 +1499,7 @@ function freshPick(lv,onlyNew,used=new Set()){const have=ownNames(),[, ,lo,span]
 const boxCount=lv=>(lv===1?save.boxes:save['box'+lv])||0;
 function boxHtml(){init();const room=save.cap-save.own.length;
   return `<h2>선수 상자</h2><p>보유 선수 ${save.own.length} / ${save.cap}명</p>${save.cap<CAPMAX?`<button data-cap ${save.gold<capCost()?'disabled':''}>수용 인원 +6명 · ${capCost()}G</button>`:''}
-  <p>상자를 열면 4명이 나와요. 그중 1명만 골라요.<br>이미 있는 선수를 고르면 등급이 올라요. 3골 차 이상으로 이기거나 우승하면 상자를 받아요.</p>
+  <p>상자를 열면 4명이 나와요. 그중 1명만 골라요.<br>이미 있는 선수를 고르면 등급이 올라요. 상자는 골드로 사요.</p>
   ${save.pick?'<button data-box="'+save.pick.lv+'">고르던 상자 이어서 열기</button>':[1,2,3].map(lv=>`<button data-box="${lv}" ${boxCount(lv)&&room>=BOX[lv][1]?'':'disabled'}>${BOX[lv][0]} ${boxCount(lv)}개 열기</button>`).join(' ')}
   ${!save.pick&&[1,2,3].some(lv=>boxCount(lv)&&room<BOX[lv][1])?'<p class="gold">자리가 부족해서 상자를 못 열어요. 인원을 늘리거나 선수를 파세요.</p>':''}<div class="gold">${save.msg||''}</div>`;}
 function openBox(lv,cost){init();if(!save.pick){if(save.cap-save.own.length<BOX[lv][1]||(cost?save.gold<cost:!boxCount(lv)))return;if(cost)save.gold-=cost;else if(lv===1)save.boxes--;else save['box'+lv]--;
@@ -1535,7 +1535,7 @@ if(matchMedia('(pointer:coarse)').matches){
 }
 
 // 버전 Major.Minor.Patch: 호환 끊김 / 기능 추가 / 수정. 배포할 때마다 올리고 CHANGELOG.md에 적는다. 내리지 않는다.
-const VERSION='4.10.0';
+const VERSION='4.10.1';
 $('ver').textContent='버전 '+VERSION;
 $('celeSel').innerHTML='<option value="">랜덤</option><option value="-1">기본 만세</option>'+MOVES.map((m,i)=>`<option value="${i}">${m[1]}</option>`).join('');
 $('celeSel').value=save.cele??'';
@@ -2260,7 +2260,7 @@ const PICKS=[
 ['팬이 보낸 편지',()=>['n|삐뚤빼뚤한 글씨의 편지가 도착했다.','n|"저도 커서 {T} 선수가 될 거예요. 답장해 주세요!"'],
  ['답장을 쓴다','팬 +10',()=>{fansUp(10);return 'n|아이가 학교에서 답장을 자랑했다. 팬이 10명 늘었다.';}],['경기에 초대한다',()=>`골드 -${Math.min(save.gold,50)}G, 팬 +25`,()=>{save.gold-=Math.min(save.gold,50);fansUp(25);return 'n|아이가 친구들을 잔뜩 데려왔다. 팬이 25명 늘었다.';}]],
 ['낯선 소년',()=>['n|훈련이 끝난 운동장, 한 소년이 혼자 공을 차고 있다.','c|발재간이 보통이 아닌데요? 한번 도와줄까요?'],
- ['코치를 소개해 준다','브론즈 상자 +1',()=>{save.boxes++;return 'n|소년이 고맙다며 친구 선수들의 명단을 건넸다. 브론즈 상자 1개를 받았다.';}],['같이 공을 찬다','팬 +15',()=>{fansUp(15);return 'n|밤늦게까지 웃음소리가 끊이지 않았다. 팬이 15명 늘었다.';}]],
+ ['코치를 소개해 준다','골드 +100',()=>{save.gold+=100;return 'n|소년이 고맙다며 동네 사람들이 모은 응원금을 건넸다. 100G를 받았다.';}],['같이 공을 찬다','팬 +15',()=>{fansUp(15);return 'n|밤늦게까지 웃음소리가 끊이지 않았다. 팬이 15명 늘었다.';}]],
 ['기자의 질문',()=>['n|동네 신문 기자가 마이크를 내민다. "이번 시즌 목표가 뭡니까?"'],
  ['"한 경기씩 하겠습니다"','팬 +10',()=>{fansUp(10);return 'n|차분한 대답에 팬이 10명 늘었다.';}],['"우승입니다!"','팬 +30 또는 -10',()=>{const ok=Math.random()<.5;fansUp(ok?30:-10);return ok?'n|신문 1면에 실렸다! 팬이 30명 늘었다.':'n|"허풍쟁이 감독"이라는 제목으로 실렸다. 팬이 10명 줄었다.';}]]];
 const stFill=t=>t.replace(/\{T\}/g,tidy(save.name)).replace(/\{R\}/g,tidy(rival()));
@@ -2312,10 +2312,10 @@ const ARC=[
 ['운동장 4화. 밤의 소년',()=>[`n|밤 10시, 불 꺼진 운동장에서 한 소년이 벽에 공을 차고 있다. 이름은 ${DOHA}.`,'n|"여기 없어지면 저는 갈 데가 없어요."','c|…내일부터 우리 훈련 끝나고 같이 차자.']],
 ['운동장 5화. 회의',()=>['n|시청 회의실. 담당자가 서류를 덮으며 말했다. "동네 팀 하나 때문에 계획을 바꿀 수는 없습니다."','m|그럼 동네 팀이 아니게 되면 되겠군.','c|들었죠? 더 높이 올라가야 하는 이유가 하나 늘었어요.']],
 ['운동장 6화. 뜻밖의 손님',()=>['n|서명 용지 맨 아래에 익숙한 이름이 있다. 라이벌 {R}의 주장이다.','r|착각하지 마. 나도 어릴 때 저기서 넘어지면서 컸거든.','c|…고마워요. 그래도 경기는 안 봐줘요.','r|당연하지.']],
-['운동장 7화. 자선 경기',()=>['n|운동장을 지키기 위한 자선 경기가 열린다. 모인 돈을 어떻게 쓸까?'],['운동장 수리에 쓴다','팬 +50',()=>{fansUp(50);return 'n|낡은 골대에 새 그물이 걸렸다. 동네 사람들이 박수를 쳤다. 팬이 50명 늘었다.';}],['아이들 축구화를 산다','실버 상자 +1',()=>{save.box2=(save.box2||0)+1;return `n|${DOHA}가 새 축구화를 품에 안고 잤다고 한다. 고맙다며 실버 상자 1개를 가져왔다.`;}]],
+['운동장 7화. 자선 경기',()=>['n|운동장을 지키기 위한 자선 경기가 열린다. 모인 돈을 어떻게 쓸까?'],['운동장 수리에 쓴다','팬 +50',()=>{fansUp(50);return 'n|낡은 골대에 새 그물이 걸렸다. 동네 사람들이 박수를 쳤다. 팬이 50명 늘었다.';}],['아이들 축구화를 산다','골드 +200',()=>{save.gold+=200;return `n|${DOHA}가 새 축구화를 품에 안고 잤다고 한다. 고맙다며 동네에서 모은 응원금 200G를 가져왔다.`;}]],
 ['운동장 8화. 마지막 밤',()=>['n|내일이면 시청의 결정이 나온다. 아무도 집에 가지 않았다.','c|만약에 없어져도… 우리는 계속 우리 팀인 거죠?','m|운동장이 팀을 만든 게 아니다. 너희가 여기를 운동장으로 만든 거지.']],
 ['운동장 9화. 결정',()=>['n|철망의 안내문이 바뀌었다. "이곳을 시민 축구장으로 보존합니다."','c|됐다! 됐어요! 감독님, 우리가 해냈어요!',()=>{const v=lgG(400);save.gold+=v;fansUp(60);return `n|시에서 감사패와 ${v}G를 보냈다. 팬도 60명 늘었다.`;}]],
-['운동장 10화. 새 선수',()=>[`n|훈련이 끝난 뒤, 키가 훌쩍 자란 ${DOHA}가 가방을 메고 서 있다.`,`n|"저, 입단 테스트 보러 왔어요. ${tidy(save.name)} 선수가 되고 싶어요."`,()=>{if(full()){save.box3=(save.box3||0)+2;return `m|지금은 자리가 없다. 하지만 기다리마. (수용 인원이 꽉 차서 골드 상자 2개를 받았다)`;}addPlayer(5,Math.min(92,teamOvr()+8),DOHA,0,{fc:3+5*1+30*1});return `c|${DOHA}, 환영한다! 이제 우리 팀이야. (선수단에 들어왔어요)`;}]]];
+['운동장 10화. 새 선수',()=>[`n|훈련이 끝난 뒤, 키가 훌쩍 자란 ${DOHA}가 가방을 메고 서 있다.`,`n|"저, 입단 테스트 보러 왔어요. ${tidy(save.name)} 선수가 되고 싶어요."`,()=>{if(full()){save.gold+=500;return `m|지금은 자리가 없다. 하지만 기다리마. (수용 인원이 꽉 차서 500G를 받았다)`;}addPlayer(5,Math.min(92,teamOvr()+8),DOHA,0,{fc:3+5*1+30*1});return `c|${DOHA}, 환영한다! 이제 우리 팀이야. (선수단에 들어왔어요)`;}]]];
 const stScene=(h,p)=>stAdd(h,p.map(v=>stFill(typeof v==='function'?v():v)));
 function arcNext(){const s=stS(),i=s.arc||0,a=ARC[i];if(!a)return false;s.arc=i+1;const p=a[1]();if(a.length>2)stAdd(a[0],p.map(stFill),'a'+i);else stScene(a[0],p);return true;}
 const chOf=c=>typeof c==='string'?ARC[+c.slice(1)]:PICKS[c];
